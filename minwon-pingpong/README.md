@@ -1,0 +1,16 @@
+# 민원 핑퐁 종결자 (팀 NoSlopPlz)
+
+| 파일 | 내용 |
+|---|---|
+| [HANDOFF.md](HANDOFF.md) | 처음 보는 AI·팀원용 인수인계 (먼저 읽기) |
+| [제안서.md](제안서.md) | 공식 양식과 같은 칸의 기획서 원본 |
+| [pdf/](pdf/) | 제출용 PDF |
+| [시각문서.html](시각문서.html) · [PDF](pdf/시나리오_스토리보드.pdf) | 시나리오·스토리보드 그림 설명서 · [GIF](gif/) (`python build_visual.py`) |
+| [specs/spec.md](specs/spec.md) | 무엇을 만드는가 (단일 진실 공급원) |
+| [specs/design.md](specs/design.md) | 어떻게 만드는가, 도구 계약, 소관 규칙 |
+| [specs/tasks.md](specs/tasks.md) | 일하는 방식·공통 작업 · [A 엔진](specs/tasks-A.md) · [B 에이전트·제품](specs/tasks-B.md) |
+| [증빙_설명자료.md](증빙_설명자료.md) | 따로 내는 증빙 자료 초안 |
+| [reference/](reference/) | 정답을 계산하는 참조 엔진과 테스트 |
+
+- 정답 확인: `cd reference && python test_engine.py`
+- 기획서 PDF: `python build_form.py` (markdown-it-py와 Edge 필요)
