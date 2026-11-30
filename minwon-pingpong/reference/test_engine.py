@@ -43,6 +43,11 @@ assert judge_reply(walk(MYEON), city(transferred=True))["action"] == "이송확�
 assert judge_reply(walk(MYEON), city(), [dict(from_agency="x", disposition="불명", transferred=True)] * 4)["action"] == "조정요청"
 assert judge_reply(walk(DONG), city(claimed={"road": "국도예외"}))["action"] == "이송요청"
 assert judge_reply(walk(DONG), city(disposition="처리"))["action"] == "기다림"
+assert judge_reply(walk(DONG), city(disposition="처리"))["send_to"] is None
+# 확신이 모자라면 재검토를 요청하지 않는다: 물을 것이 있으면 되묻고, 없으면 단정하지 않는 이송 요청
+assert judge_reply(walk(MYEON), city(claimed={}))["action"] == "되묻기"
+assert judge_reply(walk(DONG), city(claimed={"road": "국지도"}, from_agency="도지사", named_agency=None))["action"] == "이송요청"
+assert judge_reply(walk("세종특별자치시 한솔동 1"), city(claimed={}))["action"] == "이송요청"  # 도로 종류를 알아도 결과가 같다
 assert judge_reply(walk(DONG), city(disposition="보류"))["action"] == "보완문"
 assert judge_reply(walk(DONG), city(disposition="불명"))["action"] == "되묻기"
 

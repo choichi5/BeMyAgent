@@ -46,7 +46,7 @@ def _s(desc, enum=None):
 FACTS = {"facility": _s("고장 난 시설", service.FACILITY),
          "address": _s("주민이 말한 주소. 번지까지만 넣고 '앞', '길가' 같은 말은 뺀다"),
          "place": _s("자리. 말하지 않았으면 모름", service.PLACE),
-         "road": _s("도로 종류. 말하지 않았으면 모름. 시도·군도·구도는 시군구도, 특별·광역시의 시도는 특광역시도", service.ROAD),
+         "road": _s("주민이나 회신이 직접 말한 도로 종류. facts에는 주민이 말한 것만, claimed에는 회신이 말한 것만. 없으면 모름. 시도·군도·구도는 시군구도, 특별·광역시의 시도는 특광역시도", service.ROAD),
          "owner_tag": _s("전주·통신주 표찰의 회사 이름. 모르면 모름"), "text": _s("주민이 말한 상황 그대로")}
 STEP = {"from_agency": _s("답한 기관 이름. 적힌 그대로"), "disposition": _s("처리 구분", service.DISPOSITION),
         "transferred": {"type": "boolean", "description": "이송했다고 했는가"},

@@ -31,6 +31,13 @@ jobs:
           curl -fs localhost:8000/api/route_report -H "Content-Type: application/json" \
             -d '{"facility":"보도도로","address":"경기도 한빛시 새솔동 12","place":"도로","text":"보도블록이 깨졌어요"}' \
             | grep -q '"key": "a9a0e55a"'
+      - name: 외부에 연 서버의 Origin 확인
+        run: |
+          call() {
+            curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/get_basis -H "Content-Type: application/json"               -H "Host: demo.example" -H "Origin: $1" -d '{"basis_ids":["L-SIG"]}'
+          }
+          test "$(call http://demo.example)" = 200
+          test "$(call http://evil.example)" = 403
       - name: 컨테이너 로그
         if: always()
         run: docker logs minwon || true
