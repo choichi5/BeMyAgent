@@ -1,0 +1,122 @@
+"""스모크 테스트: 서버를 띄워 시나리오 4개를 REST와 MCP로 부르고 정답 재현키를 확인한다. 실행: python smoke.py"""
+import json
+import threading
+import urllib.error
+import urllib.request
+
+import server
+import service
+
+httpd = server.make(port=0)
+threading.Thread(target=httpd.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+
+def http(path, body=None, headers=None):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(BASE + path, data, {"Content-Type": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            raw = r.read()
+            return r.status, json.loads(raw) if raw else None
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+DONG, MYEON = "경기도 한빛시 새솔동 12", "경기도 한빛시 솔내면 34"
+NO = "해당 구간은 지방도로 우리 시 소관이 아니므로 경기도청에 문의하시기 바랍니다."
+
+
+def walk(address, **kw):
+    return dict(facility="보도도로", address=address, place="도로", **kw)
+
+
+def city(**kw):  # 기관 이름은 일부러 회신에 적힌 모양으로 보낸다
+    return dict(reply_text=NO, quote="우리 시 소관이 아니므로", from_agency="한빛시청", disposition="소관아님",
+                transferred=False, named_agency="경기도청", channel="전자", claimed={"road": "지방도"}) | kw
+
+
+S3 = {"facts": dict(facility="신호표지", address=DONG, place="도로"),
+      "reply": dict(reply_text="신호기 관리는 경찰서 위탁 사무이므로 경찰서에 문의하시기 바랍니다.", quote="경찰서 위탁 사무이므로",
+                    from_agency="시청", disposition="소관아님", transferred=False, named_agency="한빛경찰서", channel="전자"),
+      "history": [dict(from_agency="한빛경찰서 교통과", disposition="소관아님", transferred=True, named_agency="시청",
+                       channel="전자", quote="신호기는 시청 소관")]}
+CASES = [
+    ("route_report", walk(DONG, text="보도블록이 깨져서 휠체어가 못 지나가요"), "a9a0e55a", ["한빛시장", "유력", "도로법 제23조제2항제3호"]),
+    ("judge_reply", {"facts": walk(MYEON), "reply": city()}, "afcefa5f", ["이송 요청", "한빛시장", "제16조제1항", "제13조제4항"]),
+    ("judge_reply", {"facts": walk(DONG), "reply": city()}, "1260e7a7", ["재검토 요청", "한빛시장", "국가지원지방도"]),
+    ("judge_reply", S3, "7575cbbd", ["조정 요청", "국민권익위원회", "이송 1회", "신호기는 시청 소관"]),
+    ("route_report", walk(DONG, text="보도가 무너져서 구멍이 났어요"), "6c0ad222", ["119", "112"]),
+]
+assert http("/healthz")[1]["ok"]
+for tool, args, key, words in CASES:
+    status, out = http("/api/" + tool, args)
+    assert status == 200 and out["key"] == key, (tool, key, status, out)
+    assert all(w in out["display_markdown"] for w in words), (key, out["display_markdown"])
+    mcp = http("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}})[1]
+    assert mcp["result"]["structuredContent"] == out and not mcp["result"]["isError"], mcp
+assert "복사할 글" not in http("/api/route_report", CASES[4][1])[1]["display_markdown"]  # 긴급에는 초안 없음
+
+
+def error(tool, args):
+    return http("/api/" + tool, args)[1]["error"]
+
+
+assert error("judge_reply", {"facts": walk(DONG), "reply": city(quote="없는 말")}) == "QUOTE_NOT_FOUND"
+assert error("judge_reply", {"facts": walk(DONG), "reply": city(reply_text="가" * 4001)}) == "TOO_LONG"
+assert error("judge_reply", {"facts": walk(DONG), "reply": city(claimed={"address": MYEON})}) == "BAD_INPUT"
+assert error("judge_reply", {"facts": walk(DONG), "reply": city(transferred="false")}) == "BAD_INPUT"
+assert error("judge_reply", {"facts": walk(DONG), "reply": city(), "history": [1]}) == "BAD_INPUT"
+assert error("route_report", {"facility": "다리"}) == "BAD_ENUM"
+assert error("route_report", []) == "BAD_INPUT"
+assert error("get_basis", {"basis_ids": ["x"]}) == "BAD_ENUM"
+assert http("/api/route_report", walk(DONG), {"Origin": "https://example.com"})[0] == 403
+assert http("/api/route_report", {"text": "가" * 100000})[0] == 413
+
+# 모든 근거 ID가 응답한다
+out = service.call("get_basis", {"basis_ids": list(service.engine.BASIS)})
+assert len(out["result"]) == len(service.engine.BASIS) and all(e["effective"] and e["text"] for e in out["result"] if e["id"] not in ("L-TAG", "L-NONE"))
+
+# 기관 이름 통일
+for name, region, want in [
+    ("한빛시청", "시_동", "시장"), ("시 도로과", "시_동", "시장"), ("경기도 한빛시", "시_동", "시장"), ("한빛시장", "시_동", "시장"),
+    ("서울특별시청", "특광역시_동", "특별시장·광역시장"), ("부산시청", "모름", "특별시장·광역시장"), ("가람군청", "군", "군수"),
+    ("서울특별시 다온구청", "특광역시_동", "구청장"), ("경기도청", "시_동", "도지사"), ("경기도", "시_동", "도지사"),
+    ("충청남도지사", "군", "도지사"), ("한빛경찰서 교통과", "시_동", "경찰서장(위탁)"), ("경기남부경찰청", "시_동", "시·도경찰청장(위임)"),
+    ("수원국토관리사무소", "시_읍면", "국토교통부장관"), ("서울지방국토관리청", "시_읍면", "국토교통부장관"),
+    ("새솔아파트 관리사무소", "시_동", "공동주택 관리주체(관리사무소)"), ("한국전력공사", "시_동", "한국전력공사"),
+]:
+    assert service.agency(name, region)[0] == want, (name, service.agency(name, region), want)
+
+# 묶음 이름: 시장이 폐기물 회신을 '소관 아님'으로 보내면 재검토 요청 (design §2.1)
+trash = {"facts": dict(facility="방치폐기물", address=DONG, place="도로"), "reply": city(claimed={})}
+assert service.call("judge_reply", trash)["result"]["action"] == "재검토요청"
+
+# 개인정보 가림 (FR-11)
+pii = walk(DONG, text="담당자: 홍길동 010-1234-5678, 900101-1234567, 031) 123-4567 김철수 주무관")
+card = service.call("route_report", pii)["display_markdown"]
+assert not any(w in card for w in ("홍길동", "1234-5678", "900101", "123-4567", "김철수")), card
+
+assert "(가)" not in card
+assert [service.render.josa(w, "이", "가") for w in ("시장", "경기도지사", "경찰서장(위탁)")] == ["시장이", "경기도지사가", "경찰서장(위탁)이"]
+
+# 다음 행동 9종의 카드가 모두 만들어진다
+variants = [city(disposition="처리"), city(disposition="보류"), city(disposition="불명"), city(transferred=True),
+            city(channel="전화"), city(named_agency=None, transferred=True)]
+for v in variants:
+    out = service.call("judge_reply", {"facts": walk(MYEON), "reply": v})
+    assert "display_markdown" in out, out
+out = service.call("judge_reply", {"facts": walk(DONG, text="무너짐 붕괴"), "reply": city()})
+assert out["result"]["action"] == "긴급안내" and "복사할 글" not in out["display_markdown"]
+
+codes = [http("/api/route_report", {"facility": "다리"})[0] for _ in range(server.RATE)]
+assert codes[-1] == 429 and http("/healthz")[0] == 200  # 속도 제한
+assert server.allowed("127.0.0.1", __import__("time").monotonic() + server.WINDOW + 1)
+
+# 평가 문장 20건의 기대값이 도구 결과와 맞는지
+for c in json.loads((service.HERE / "eval_cases.json").read_text(encoding="utf-8")):
+    got = service.call(c["tool"], c["args"])["result"]
+    assert all(got[k] == v for k, v in c["expect"].items()), (c["id"], got)
+
+httpd.shutdown()
+print("SMOKE OK", len(CASES), "시나리오, REST + MCP")

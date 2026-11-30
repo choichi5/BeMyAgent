@@ -1,0 +1,441 @@
+[
+ {
+  "id": "N1",
+  "status": "초안",
+  "say": "우리 동네 한빛시 새솔동 7번지 앞 가로등이 며칠째 꺼져 있어요. 길가예요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "가로등",
+   "address": "경기도 한빛시 새솔동 7",
+   "place": "도로",
+   "text": "우리 동네 한빛시 새솔동 7번지 앞 가로등이 며칠째 꺼져 있어요. 길가예요."
+  },
+  "expect": {
+   "confidence": "유력"
+  }
+ },
+ {
+  "id": "N2",
+  "status": "초안",
+  "say": "한빛시 솔내면 90 앞 도로가 움푹 패였어요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "보도도로",
+   "address": "경기도 한빛시 솔내면 90",
+   "place": "도로",
+   "text": "한빛시 솔내면 90 앞 도로가 움푹 패였어요."
+  },
+  "expect": {
+   "confidence": "확인 필요"
+  }
+ },
+ {
+  "id": "N3",
+  "status": "초안",
+  "say": "가람군 나루읍 3 앞 군도에 포트홀이 있어요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "보도도로",
+   "address": "충청남도 가람군 나루읍 3",
+   "place": "도로",
+   "road": "시군구도",
+   "text": "가람군 나루읍 3 앞 군도에 포트홀이 있어요."
+  },
+  "expect": {
+   "confidence": "확정"
+  }
+ },
+ {
+  "id": "N4",
+  "status": "초안",
+  "say": "새솔동 래미 아파트 단지 안에 폐가전이 쌓여 있어요. 한빛시예요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "방치폐기물",
+   "address": "경기도 한빛시 새솔동 100",
+   "place": "단지안",
+   "text": "새솔동 래미 아파트 단지 안에 폐가전이 쌓여 있어요. 한빛시예요."
+  },
+  "expect": {
+   "confidence": "확정"
+  }
+ },
+ {
+  "id": "N5",
+  "status": "초안",
+  "say": "서울 다온구 하늘동 22 앞 횡단보도 표지판이 돌아가 있어요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "신호표지",
+   "address": "서울특별시 다온구 하늘동 22",
+   "place": "도로",
+   "text": "서울 다온구 하늘동 22 앞 횡단보도 표지판이 돌아가 있어요."
+  },
+  "expect": {
+   "confidence": "유력"
+  }
+ },
+ {
+  "id": "N6",
+  "status": "초안",
+  "say": "통신주 전선 정리가 안 돼 있어요. 표찰에는 누리통신이라고 적혀 있어요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "전주통신주",
+   "owner_tag": "누리통신",
+   "text": "통신주 전선 정리가 안 돼 있어요. 표찰에는 누리통신이라고 적혀 있어요."
+  },
+  "expect": {
+   "confidence": "유력"
+  }
+ },
+ {
+  "id": "N7",
+  "status": "초안",
+  "say": "한빛시 새솔동 공원 옆에 누가 타이어를 버렸어요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "방치폐기물",
+   "address": "경기도 한빛시 새솔동 5",
+   "place": "공공장소",
+   "text": "한빛시 새솔동 공원 옆에 누가 타이어를 버렸어요."
+  },
+  "expect": {
+   "confidence": "확정"
+  }
+ },
+ {
+  "id": "N8",
+  "status": "초안",
+  "say": "새솔로 15 앞 보도가 꺼졌는데 땅이 무너져 내릴 것 같아요.",
+  "tool": "route_report",
+  "args": {
+   "facility": "보도도로",
+   "address": "경기도 한빛시 새솔로 15",
+   "place": "도로",
+   "text": "새솔로 15 앞 보도가 꺼졌는데 땅이 무너져 내릴 것 같아요."
+  },
+  "expect": {
+   "confidence": "긴급"
+  }
+ },
+ {
+  "id": "R1",
+  "status": "초안",
+  "group": "맞는 말",
+  "say": "시청이 국도라서 자기 소관이 아니래요. 면 지역이에요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 솔내면 34",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "문의하신 구간은 일반국도로 우리 시에서 관리하지 않습니다.",
+    "quote": "일반국도로",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자",
+    "claimed": {
+     "road": "국도"
+    }
+   }
+  },
+  "expect": {
+   "action": "이송요청"
+  }
+ },
+ {
+  "id": "R2",
+  "status": "초안",
+  "group": "맞는 말",
+  "say": "시청이 도에서 관리하는 지방도라고 했어요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 솔내면 34",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "해당 구간은 지방도로서 도에서 관리하는 도로입니다.",
+    "quote": "도에서 관리하는",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자",
+    "claimed": {
+     "road": "지방도"
+    }
+   }
+  },
+  "expect": {
+   "action": "이송요청"
+  }
+ },
+ {
+  "id": "R3",
+  "status": "초안",
+  "group": "맞는 말",
+  "say": "시청이 단지 안이라 관리사무소 일이래요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "가로등",
+    "address": "경기도 한빛시 새솔동 12",
+    "place": "단지안"
+   },
+   "reply": {
+    "reply_text": "아파트 단지 내 시설은 관리사무소에서 관리하여야 합니다.",
+    "quote": "관리사무소에서 관리",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자"
+   }
+  },
+  "expect": {
+   "action": "이송요청"
+  }
+ },
+ {
+  "id": "R4",
+  "status": "초안",
+  "group": "맞는 말",
+  "say": "우회국도라서 국토관리사무소 관할이라는 답이에요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 새솔동 12",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "해당 노선은 우회국도로 국토관리사무소 관할입니다.",
+    "quote": "우회국도로",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자",
+    "claimed": {
+     "road": "국도예외"
+    }
+   }
+  },
+  "expect": {
+   "action": "이송요청"
+  }
+ },
+ {
+  "id": "R5",
+  "status": "초안",
+  "group": "어긋난 말",
+  "say": "시도라면서 도청에 물어보래요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 새솔동 12",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "해당 도로는 시도이나 우리 시 업무가 아니오니 도청에 문의 바랍니다.",
+    "quote": "우리 시 업무가 아니오니",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자",
+    "claimed": {
+     "road": "시군구도"
+    }
+   }
+  },
+  "expect": {
+   "action": "재검토요청"
+  }
+ },
+ {
+  "id": "R6",
+  "status": "초안",
+  "group": "어긋난 말",
+  "say": "새솔동인데 국도라고 국토관리사무소에 가래요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 새솔동 12",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "국도에 관한 사항은 국토관리사무소로 문의하시기 바랍니다.",
+    "quote": "국토관리사무소로 문의",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자",
+    "claimed": {
+     "road": "국도"
+    }
+   }
+  },
+  "expect": {
+   "action": "재검토요청"
+  }
+ },
+ {
+  "id": "R7",
+  "status": "초안",
+  "group": "어긋난 말",
+  "say": "길에 버린 쓰레기가 시청 일이 아니래요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "방치폐기물",
+    "address": "경기도 한빛시 새솔동 12",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "도로에 버려진 폐기물은 저희 시청 업무가 아닙니다.",
+    "quote": "저희 시청 업무가 아닙니다",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자"
+   }
+  },
+  "expect": {
+   "action": "재검토요청"
+  }
+ },
+ {
+  "id": "R8",
+  "status": "초안",
+  "group": "어긋난 말",
+  "say": "도청이 면 지역 지방도는 시가 맡는다며 거절했어요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 솔내면 34",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "면 지역의 지방도는 시에서 담당하므로 도 소관이 아닙니다.",
+    "quote": "도 소관이 아닙니다",
+    "from_agency": "도청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전자",
+    "claimed": {
+     "road": "지방도"
+    }
+   }
+  },
+  "expect": {
+   "action": "재검토요청"
+  }
+ },
+ {
+  "id": "R9",
+  "status": "초안",
+  "group": "모호",
+  "say": "검토해 보겠다고만 해요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 새솔동 12",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "관련 내용을 검토 중에 있습니다.",
+    "quote": "검토 중",
+    "from_agency": "시청",
+    "disposition": "불명",
+    "transferred": false,
+    "channel": "전자"
+   }
+  },
+  "expect": {
+   "action": "되묻기"
+  }
+ },
+ {
+  "id": "R10",
+  "status": "초안",
+  "group": "모호",
+  "say": "사진이 필요하대요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 새솔동 12",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "현장 확인을 위해 사진을 첨부해 주시기 바랍니다.",
+    "quote": "사진을 첨부해",
+    "from_agency": "시청",
+    "disposition": "보류",
+    "transferred": false,
+    "channel": "전자"
+   }
+  },
+  "expect": {
+   "action": "보완문"
+  }
+ },
+ {
+  "id": "R11",
+  "status": "초안",
+  "group": "모호",
+  "say": "전화로 우리 일이 아니라고만 했어요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 솔내면 34",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "그건 저희가 하는 게 아니에요",
+    "quote": "저희가 하는 게 아니에요",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": false,
+    "channel": "전화"
+   }
+  },
+  "expect": {
+   "action": "서면접수"
+  }
+ },
+ {
+  "id": "R12",
+  "status": "초안",
+  "group": "모호",
+  "say": "다른 데로 이송했다고 해요.",
+  "tool": "judge_reply",
+  "args": {
+   "facts": {
+    "facility": "보도도로",
+    "address": "경기도 한빛시 솔내면 34",
+    "place": "도로"
+   },
+   "reply": {
+    "reply_text": "귀하의 민원은 경기도로 이송하였습니다.",
+    "quote": "경기도로 이송하였습니다",
+    "from_agency": "시청",
+    "disposition": "소관아님",
+    "transferred": true,
+    "channel": "전자",
+    "named_agency": "경기도"
+   }
+  },
+  "expect": {
+   "action": "이송확인"
+  }
+ }
+]
