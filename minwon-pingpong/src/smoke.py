@@ -117,6 +117,10 @@ assert server.allowed("127.0.0.1", __import__("time").monotonic() + server.WINDO
 for c in json.loads((service.HERE / "eval_cases.json").read_text(encoding="utf-8")):
     got = service.call(c["tool"], c["args"])["result"]
     assert all(got[k] == v for k, v in c["expect"].items()), (c["id"], got)
+    # LLM이 도구 입력을 만들 수 있게, 말한 문장에 주소와 회신 원문이 있어야 한다
+    a = c["args"]
+    facts, reply = a.get("facts", a), a.get("reply", {})
+    assert all(s in c["say"] for s in (facts.get("address", ""), reply.get("reply_text", ""))), c["id"]
 
 httpd.shutdown()
 print("SMOKE OK", len(CASES), "시나리오, REST + MCP")
