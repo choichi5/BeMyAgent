@@ -113,6 +113,19 @@ codes = [http("/api/route_report", {"facility": "다리"})[0] for _ in range(ser
 assert codes[-1] == 429 and http("/healthz")[0] == 200  # 속도 제한
 assert server.allowed("127.0.0.1", __import__("time").monotonic() + server.WINDOW + 1)
 
+assert service._address("한빛시 새솔동 7 앞 길가") == "한빛시 새솔동 7"
+assert service.render.name_of("시장·군수·구청장", DONG) == "한빛시장"
+assert service.render.name_of("시장·군수·구청장", "") == "시장·군수·구청장"
+assert service._address("한빛시 새솔로 12-3번지 앞") == "한빛시 새솔로 12-3번지"
+
+# 웹 화면: 열리고, 같은 서버의 요청만 받는다
+with urllib.request.urlopen(BASE + "/", timeout=5) as r:
+    page = r.read().decode()
+    assert r.status == 200 and "frame-ancestors 'none'" in r.headers["Content-Security-Policy"] and "innerHTML" not in page
+server._hits.clear()
+assert http("/api/route_report", CASES[0][1], {"Origin": BASE})[0] == 200
+assert http("/api/route_report", CASES[0][1], {"Origin": "http://evil.example", "Host": "evil.example"})[0] == 403
+
 # 평가 문장 20건의 기대값이 도구 결과와 맞는지
 for c in json.loads((service.HERE / "eval_cases.json").read_text(encoding="utf-8")):
     got = service.call(c["tool"], c["args"])["result"]

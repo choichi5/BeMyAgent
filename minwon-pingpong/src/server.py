@@ -1,4 +1,4 @@
-"""로컬 서버: REST(POST /api/<tool>), MCP(POST /mcp), GET /healthz. 표준 라이브러리만 쓴다.
+"""로컬 서버: 웹 화면(GET /), REST(POST /api/<tool>), MCP(POST /mcp), GET /healthz. 표준 라이브러리만 쓴다.
 
 실행: python server.py   (HOST, PORT 환경변수. 기본 127.0.0.1:8000)
 """
@@ -17,6 +17,12 @@ MAX_BODY = 256 * 1024
 # shortcut: 메모리에 접속 주소별로 센다. 프록시 뒤에 배포하면 모두 한 주소가 되므로 그때 한도나 기준을 바꾼다
 RATE, WINDOW = 120, 60.0
 _hits, _lock = {}, threading.Lock()
+LOOPBACK = ("localhost", "127.0.0.1", "::1")
+PAGE = (service.HERE / "ui.html").read_bytes()
+# 화면은 자기 서버만 부르고, 바깥 자원을 싣지 않으며, 다른 사이트에 끼워 넣을 수 없다
+PAGE_HEADERS = {"Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
+                                           "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}
 
 
 def allowed(ip, now):
@@ -37,18 +43,21 @@ def _s(desc, enum=None):
     return {"type": "string", "description": desc, **({"enum": list(enum)} if enum else {})}
 
 
-FACTS = {"facility": _s("고장 난 시설", service.FACILITY), "address": _s("주민이 말한 주소 그대로"),
-         "place": _s("자리. 말하지 않았으면 모름", service.PLACE), "road": _s("도로 종류. 말하지 않았으면 모름", service.ROAD),
+FACTS = {"facility": _s("고장 난 시설", service.FACILITY),
+         "address": _s("주민이 말한 주소. 번지까지만 넣고 '앞', '길가' 같은 말은 뺀다"),
+         "place": _s("자리. 말하지 않았으면 모름", service.PLACE),
+         "road": _s("도로 종류. 말하지 않았으면 모름. 시도·군도·구도는 시군구도, 특별·광역시의 시도는 특광역시도", service.ROAD),
          "owner_tag": _s("전주·통신주 표찰의 회사 이름. 모르면 모름"), "text": _s("주민이 말한 상황 그대로")}
 STEP = {"from_agency": _s("답한 기관 이름. 적힌 그대로"), "disposition": _s("처리 구분", service.DISPOSITION),
         "transferred": {"type": "boolean", "description": "이송했다고 했는가"},
         "named_agency": _s("회신이 지목한 기관. 없으면 생략"), "channel": _s("받은 방법", service.CHANNEL)}
 REPLY = {**STEP, "reply_text": _s("회신 원문 그대로"), "quote": _s("판단 근거 문장. 원문에서 글자 그대로 복사"),
          "claimed": _schema({"road": FACTS["road"], "place": FACTS["place"], "owner_tag": FACTS["owner_tag"]}, [])}
+SHOW = " 결과의 display_markdown은 앞뒤에 말을 덧붙이지 말고 그대로 보여 준다."
 TOOLS = [
-    {"name": "route_report", "description": "시설 고장 신고를 보낼 기관 후보와 근거, 민원문 초안을 만든다.",
+    {"name": "route_report", "description": "시설 고장 신고를 보낼 기관 후보와 근거, 민원문 초안을 만든다." + SHOW,
      "inputSchema": _schema(FACTS, ["facility"])},
-    {"name": "judge_reply", "description": "기관 회신이 관리 기준과 맞는지 보고 다음 행동과 보낼 글을 만든다.",
+    {"name": "judge_reply", "description": "기관 회신이 관리 기준과 맞는지 보고 다음 행동과 보낼 글을 만든다." + SHOW,
      "inputSchema": _schema({"facts": _schema(FACTS, ["facility"]),
                              "reply": _schema(REPLY, ["reply_text", "quote", "from_agency", "disposition", "transferred", "channel"]),
                              "history": {"type": "array", "description": "이번 회신보다 앞선 왕복 기록",
@@ -114,6 +123,12 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if urlsplit(self.path).path == "/":
+            self.send_response(200)
+            for name, value in {**PAGE_HEADERS, "Content-Length": str(len(PAGE))}.items():
+                self.send_header(name, value)
+            self.end_headers()
+            return self.wfile.write(PAGE)
         if self.path == "/healthz":
             return self.send(200, {"ok": True, "rules": service.RULES["version"]})
         self.send(405 if self.path == "/mcp" else 404, {"error": "NOT_FOUND"})
@@ -130,7 +145,10 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(size)
         # 브라우저의 다른 사이트가 로컬 서버를 부르지 못하게 한다 (DNS rebinding)
         origin = self.headers.get("Origin")
-        if origin and urlsplit(origin).hostname not in ("localhost", "127.0.0.1", "::1"):
+        # 외부에 연 서버(HOST=0.0.0.0)는 자기 화면에서 온 요청(Origin과 Host가 같음)도 받는다
+        public = self.server.server_address[0] not in LOOPBACK
+        own = public and origin and urlsplit(origin).netloc == self.headers.get("Host")
+        if origin and not own and urlsplit(origin).hostname not in LOOPBACK:
             return self.send(403, {"error": "FORBIDDEN_ORIGIN"})
         if not allowed(self.client_address[0], time.monotonic()):
             return self.send(429, {"error": "TOO_MANY_REQUESTS", "message": "잠시 뒤에 다시 시도해 주세요"})
@@ -158,7 +176,7 @@ def make(host="127.0.0.1", port=8000):
 
 if __name__ == "__main__":
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8000"))
-    print(f"http://{host}:{port}  (MCP: /mcp, 상태: /healthz)", flush=True)
+    print(f"http://{host}:{port}  (화면: /, MCP: /mcp, 상태: /healthz)", flush=True)
     try:
         make(host, port).serve_forever()
     except KeyboardInterrupt:

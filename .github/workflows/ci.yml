@@ -1,0 +1,36 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: minwon-pingpong
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 참조 엔진 정답
+        run: cd reference && python test_engine.py
+      - name: 서버 스모크
+        run: python src/smoke.py
+      - name: LLM 없는 검증
+        run: python src/verify.py
+      - name: 컨테이너 빌드
+        run: docker build -f src/Dockerfile -t minwon .
+      - name: 컨테이너 실행 점검
+        run: |
+          docker run -d --name minwon -p 8000:8000 minwon
+          for i in $(seq 20); do curl -fs localhost:8000/healthz && break; sleep 1; done
+          curl -fs localhost:8000/healthz
+          curl -fs localhost:8000/ | grep -q "민원 핑퐁 종결자"
+          curl -fs localhost:8000/api/route_report -H "Content-Type: application/json" \
+            -d '{"facility":"보도도로","address":"경기도 한빛시 새솔동 12","place":"도로","text":"보도블록이 깨졌어요"}' \
+            | grep -q '"key": "a9a0e55a"'
+      - name: 컨테이너 로그
+        if: always()
+        run: docker logs minwon || true

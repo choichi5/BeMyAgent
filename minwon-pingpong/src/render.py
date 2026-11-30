@@ -4,6 +4,7 @@ import pathlib
 import re
 from urllib.parse import quote as urlquote
 
+import engine
 from engine import BASIS, RULES
 
 DATA = json.loads((pathlib.Path(__file__).parent / "basis.json").read_text(encoding="utf-8"))
@@ -39,10 +40,17 @@ def clean(s):
     return re.sub(r"[<>\[\]`|]", " ", " ".join(str(s).split()))
 
 
+def local_agency(region):
+    """묶음 이름(시장·군수·구청장)을 지역으로 하나 고른다. 모르면 None."""
+    return {"군": "군수", "특광역시_읍면": "군수", "특광역시_동": "구청장", "시_동": "시장", "시_읍면": "시장"}.get(region)
+
+
 def name_of(a, address):
     """규칙 이름 → 주소를 붙인 표시 이름. 예: 시장 → 한빛시장"""
     if a is None:
         return "없음"
+    if a == engine.LOCAL:
+        a = local_agency(engine.region_of(address)) or a
     t = address.split()
     suffix = {"시장": "시", "군수": "군", "구청장": "구"}.get(a)
     if suffix:
@@ -139,6 +147,12 @@ def reply_card(f, reply, history, r, key):
         "이송요청": [f"기준표로는 {josa(cand_names, '이', '가')} 관리 기관 후보입니다.",
                  f"새 기관에 다시 쓰지 말고, 받은 {me}에 이송을 요청하세요."],
     }[act]
+    asks = []
+    if act == "되묻기" and reply["disposition"] == "소관아님":  # 소관 아님은 분명하나 맞는 말인지 가릴 값이 모자란다
+        why = ["회신 설명이 맞는지 아직 확인할 수 없습니다.", f"지금은 {cand_names} 가운데 어디인지 갈립니다."
+               if len(cands) > 1 else "결과를 가르는 정보가 더 필요합니다."]
+        known = {**f, **reply["claimed"]}
+        asks = [ASK[a] for a in engine._unanswered(known, after)]
 
     draft, caveats = None, []
     if act == "이송요청":
@@ -171,7 +185,8 @@ def reply_card(f, reply, history, r, key):
         caveats.insert(0, ROAD_CAVEAT)
     rows = [f"| {n} | {name_of(s['from_agency'], addr)} | {s['disposition']} | {'함' if s['transferred'] else '안 함'} | "
             f"{clean(s.get('quote') or '') or '-'} |" for n, s in enumerate(steps, 1)]
-    extra = ["", f"**왕복 기록** (이송 {r['transfers']}회)", "| # | 기관 | 답 | 이송 | 회신 문장 |", "|---|---|---|---|---|", *rows]
+    extra = ["", "**알려 주세요**", *(f"- {a}" for a in asks)] if asks else []
+    extra += ["", f"**왕복 기록** (이송 {r['transfers']}회)", "| # | 기관 | 답 | 이송 | 회신 문장 |", "|---|---|---|---|---|", *rows]
     return _card(f"{TITLE[act]}", to, conf, why, ids, draft, caveats, extra, key)
 
 

@@ -116,6 +116,13 @@ def route(f):
     return {"region": reg, "candidates": [{"agency": a, "basis": b} for a, b in c], "confidence": conf, "ask": ask, "emergency": hit}
 
 
+def _unanswered(f, r):
+    """주민이 아직 답하지 않았고, 답하면 결과가 달라질 수 있는 항목."""
+    return [a for a in r["ask"]
+            if a == "region" or (a != "installer" and f.get(a, "모름") == "모름"
+                                 and not (a == "road" and r["region"] == "특별자치"))]
+
+
 def judge_reply(f, r, history=()):
     """기관 회신 → 다음 행동.
     r: reply_text, quote, from_agency, disposition(처리|보류|소관아님|불명), transferred, named_agency, channel(전자|서면|전화), claimed
@@ -133,7 +140,7 @@ def judge_reply(f, r, history=()):
     if after["confidence"] == "긴급":
         action, to = "긴급안내", "119·112"
     elif r["disposition"] == "처리":
-        action, to = "기다림", me
+        action, to = "기다림", None  # 보낼 글이 없으니 보낼 곳도 없다
     elif r["disposition"] == "보류":
         action, to = "보완문", me
     elif r["disposition"] != "소관아님":
@@ -144,8 +151,10 @@ def judge_reply(f, r, history=()):
         action, to = "이송확인", named
     elif r["channel"] == "전화":
         action, to = "서면접수", me
-    elif top == me:
+    elif top == me and after["confidence"] != "확인 필요":
         action, to = "재검토요청", me
+    elif after["confidence"] == "확인 필요" and _unanswered({**f, **r.get("claimed", {})}, after):
+        action, to = "되묻기", None
     else:
         action, to = "이송요청", me
         basis = basis + ["L-TR", "L-TR-E" if r["channel"] == "전자" else "L-TR-D"]

@@ -53,11 +53,6 @@ def agency(name, region):
     return name.strip(), False
 
 
-def local_agency(region):
-    """묶음 이름(시장·군수·구청장)을 주소로 하나 고른다. 모르면 None."""
-    return {"군": "군수", "특광역시_읍면": "군수", "특광역시_동": "구청장", "시_동": MAYOR, "시_읍면": MAYOR}.get(region)
-
-
 # ── 입력 검증 ────────────────────────────────────
 def _obj(v, name, allowed):
     if not isinstance(v, dict):
@@ -96,9 +91,10 @@ def _bool(d, k):
 
 
 def _address(s):
-    """'새솔동, 12', '새솔동12', '(새솔동)'도 같은 주소로 읽는다."""
+    """'새솔동, 12', '새솔동12', '(새솔동)'도 같은 주소로 읽고, 번지 뒤의 '앞 도로' 같은 말은 뗀다."""
     s = " ".join(re.sub(r"[,()]", " ", s).split())
-    return re.sub(r"([가-힣]+\d*(?:동|읍|면))(?=\d)", r"\1 ", s)
+    s = re.sub(r"([가-힣]+\d*(?:동|읍|면))(?=\d)", r"\1 ", s)
+    return re.sub(r"(\d+(?:-\d+)?(?:번지)?)(?:\s*(?:앞|옆|근처|부근|인근|길가|도로변|도로|인도|보도))+(?:의)?$", r"\1", s)
 
 
 def _facts(d):
@@ -159,7 +155,8 @@ def judge_reply(args):
         raise ToolError(result["error"], "근거 문장이 회신 원문에 글자 그대로 없습니다")
     after = result["after"]
     top = after["candidates"][0]["agency"] if after["candidates"] else None
-    if result["action"] == "이송요청" and top == LOCAL and me == local_agency(after["region"]):
+    if (result["action"] == "이송요청" and after["confidence"] != "확인 필요" and top == LOCAL
+            and me == render.local_agency(after["region"])):
         result["action"] = "재검토요청"
         result["basis"] = [c["basis"] for c in after["candidates"]]
     if not known:  # 모르는 기관 이름이면 확신을 한 단계 낮춘다
