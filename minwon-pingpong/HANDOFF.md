@@ -74,7 +74,7 @@ python src/llm_eval.py --model haiku --repeat 10
 | 2 | 판정 서버를 외부 주소에 올리기 | Render 무료 웹 서비스([사용법](howtouse.md) 6절). **결제 수단을 등록하지 않는다.** 15분 쉬면 잠들어 첫 응답이 약 1분 걸린다. 12/21까지 살아 있어야 한다. 안 되면 `engine.py`, `service.py`, `render.py`, `basis.json`을 함께 빌더의 코드 도구로 옮긴다 |
 | 3 | 12/4 빌더 공개 뒤 에이전트 생성, [프롬프트](src/prompt.md) 붙여 넣기, MCP 연결 (TB-05, TC-03) | 빌더의 모델은 시험한 모델과 다를 수 있다. 시나리오 4개를 다시 확인한다. 외부 API 키를 받는지 보고 쓸 자리를 정한다: 받으면 빌더에 키를 넣고, 안 받으면 빌더 모델을 쓰거나 `agent.py`를 MCP 도구로 연다 |
 | 4 | 조문 원문(`src/basis.json`)을 국가법령정보센터와 눈으로 대조 | |
-| 4-1 | API 키 만들기, 지출 한도 정하기, 실제 API로 평가 1회 | `python src/llm_eval.py --api --model claude-opus-5-5` (요금이 든다) |
+| 4-1 | API 키 만들기, 지출 한도 정하기, 실제 API로 평가 1회 | `python src/llm_eval.py --api --model claude-haiku-5-5` (요금이 든다) |
 | 5 | 평가 문장 20건의 기대 행동이 상식에 맞는지 확인, 실제 회신 문장 모으기 (TB-03) | `eval_cases.json`은 "초안" |
 | 6 | 주변 사람 3명 5분 사용 (TB-08) | |
 | 7 | 12/9 동결 빌드에서 기획서 문장을 화면과 대조, `v1.0.0` 태그 (TC-04) | |

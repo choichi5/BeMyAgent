@@ -61,9 +61,13 @@ out = say(message(THINK, tool("route_report", S1)), text="제 번호는 010-1234
 assert out["key"] == "a9a0e55a" and out["tool"] == "route_report" and len(seen) == 1, out
 sent = seen[0]
 assert "1234-5678" not in json.dumps(sent, ensure_ascii=False)  # 보내기 전에 가린다
-assert sent["model"] == "claude-opus-5-5" and sent["fallbacks"] == "default"
+assert sent["model"] == "claude-haiku-5-5" and "fallbacks" not in sent  # Haiku에는 서버 쪽 대체 모델이 없다
 assert [t["name"] for t in sent["tools"]] == list(agent.service.TOOLS)
 assert "temperature" not in sent and sent["tool_choice"]["type"] == "auto"
+
+agent.MODEL = "claude-opus-5-5"
+assert "key" in say(message(tool("route_report", S1))) and seen[0]["fallbacks"] == "default"
+agent.MODEL = "claude-haiku-5-5"
 
 # 도구가 거절하면 이유를 돌려주고 다시 시킨다. 생각 블록은 바꾸지 않고 돌려보낸다
 out = say(message(THINK, tool("route_report", {**S1, "road": "큰길"})), message(tool("route_report", S1)))

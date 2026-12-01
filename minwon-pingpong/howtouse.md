@@ -140,7 +140,7 @@ $env:LLM_CHAT = '1'; python src/server.py
 |---|---|---|
 | `LLM_CHAT` | 꺼짐 | `1`일 때만 켜진다. 끄면 키가 있어도 부르지 않는다 |
 | `ANTHROPIC_API_KEY` | 없음 | SDK가 읽는다 |
-| `LLM_MODEL` | `claude-opus-5-5` | 쓸 모델. 싸게 쓰려면 `claude-sonnet-5-5`나 `claude-haiku-5-5` |
+| `LLM_MODEL` | `claude-haiku-5-5` | 쓸 모델. 가장 싼 것이 기본이다. 바꾸려면 `claude-sonnet-5-5`나 `claude-opus-5-5` |
 | `LLM_DAILY` | `50` | 하루에 API를 부르는 횟수. 서버를 다시 켜면 0부터 센다 |
 
 ### 요금 (100만 토큰당 달러, 2026-11-03 기준. 쓰기 전에 공식 가격을 다시 본다)
@@ -156,7 +156,7 @@ $env:LLM_CHAT = '1'; python src/server.py
 ### 알아 둘 것
 - 적은 말은 Anthropic으로 간다. 전화번호·주민번호·담당자 이름 꼴은 보내기 전에 가리지만 전부 잡지는 못한다.
 - 로그인이 없다. 외부 주소에서 켜면 누구나 키 주인의 요금을 쓸 수 있다. `LLM_DAILY`와 Console 지출 한도를 낮게 둔다.
-- 거절된 요청은 API가 다른 Claude 모델로 다시 답할 수 있다(`fallbacks`, Haiku 제외). 필요 없으면 `agent.py`에서 지운다.
+- `LLM_MODEL`을 Opus나 Sonnet으로 바꾸면 거절된 요청을 API가 다른 Claude 모델로 다시 답할 수 있다(`fallbacks`). Haiku는 해당 없다.
 - AI가 멈추면 값을 직접 고르는 화면은 그대로 쓸 수 있다.
 - **공모전 제출에 쓰는 법은 12/4에 정한다.** 최종본은 빌더에 배포해야 하고, 빌더가 외부 키를 받는지는 아직 모른다. 쓴 모델은 기획서와 증빙에 적어야 한다.
 
@@ -170,7 +170,7 @@ python src/test_agent.py
 실제 API로 평가한다(**요금이 든다**).
 
 ```powershell
-python src/llm_eval.py --api --model claude-opus-5-5
+python src/llm_eval.py --api --model claude-haiku-5-5
 ```
 
 ## 6. 외부 주소에 올리기 (비용 0원)

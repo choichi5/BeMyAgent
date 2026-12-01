@@ -162,7 +162,7 @@ def main():
     cli = None if opt.api else find_cli()
     if opt.api:
         if not opt.model.startswith("claude-"):
-            raise SystemExit("--api에는 --model claude-opus-5-5처럼 API 모델 이름을 적어 주세요")
+            raise SystemExit("--api에는 --model claude-haiku-5-5처럼 API 모델 이름을 적어 주세요")
         agent.MODEL = opt.model
     with open(opt.prompt, encoding="utf-8") as f:
         system = f.read().split("\n---\n", 1)[1].strip()

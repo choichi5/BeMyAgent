@@ -8,7 +8,7 @@ import time
 
 import service
 
-MODEL = os.environ.get("LLM_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("LLM_MODEL", "claude-haiku-5-5")
 # shortcut: 하루 호출 수를 이 프로세스의 메모리에 센다. 다시 켜면 0이 되므로 진짜 상한은 Console의 지출 한도로 건다
 DAILY = int(os.environ.get("LLM_DAILY", "50"))
 MAX_TURNS, MAX_TRIES = 12, 3
