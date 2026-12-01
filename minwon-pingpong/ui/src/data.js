@@ -22,7 +22,7 @@ export const EMPTY_REPLY = {
 };
 
 // 시연 시나리오. 한빛시는 가상의 도시다
-const NO = '해당 구간은 지방도로 우리 시 소관이 아니므로 경기도청에 문의하시기 바랍니다.';
+export const NO = '해당 구간은 지방도로 우리 시 소관이 아니므로 경기도청에 문의하시기 바랍니다.';
 const walk = address => ({facility: '보도도로', address, place: '도로', road: '모름', text: '보도블록이 깨져서 휠체어가 못 지나가요'});
 const cityNo = {reply_text: NO, quote: NO, from_agency: '시청', disposition: '소관아님', transferred: false,
   named_agency: '경기도청', channel: '전자', claimed: {road: '지방도'}};
@@ -30,8 +30,8 @@ const POLICE = '신호기 관리는 경찰서 위탁 사무이므로 경찰서�
 
 export const DEMOS = [
   {id: '1', label: '첫 신고', facts: walk('경기도 한빛시 새솔동 12')},
-  {id: '2a', label: '면 지역', facts: walk('경기도 한빛시 솔내면 34'), reply: cityNo, tag: '솔내면 34 · 같은 답변'},
-  {id: '2b', label: '동 지역', facts: walk('경기도 한빛시 새솔동 12'), reply: cityNo, tag: '새솔동 12 · 같은 답변'},
+  {id: '2a', label: '면 지역', facts: walk('경기도 한빛시 솔내면 34'), reply: cityNo, tag: '면 지역 · 솔내면 34'},
+  {id: '2b', label: '동 지역', facts: walk('경기도 한빛시 새솔동 12'), reply: cityNo, tag: '동 지역 · 새솔동 12'},
   {id: '3', label: '핑퐁',
     facts: {facility: '신호표지', address: '경기도 한빛시 새솔동 12', place: '도로', road: '모름', text: '신호등이 꺼져 있어요'},
     history: [{from_agency: '경찰서', disposition: '소관아님', transferred: true, named_agency: '시청', channel: '전자', quote: '신호기는 시청 소관'}],

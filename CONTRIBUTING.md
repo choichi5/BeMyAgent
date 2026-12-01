@@ -13,7 +13,7 @@ git clone https://github.com/choichi5/BeMyAgent.git
 python check.py
 ```
 
-3. 서버를 켜고 http://127.0.0.1:8000 의 시연 버튼을 눌러 본다.
+3. 서버를 켜고 http://127.0.0.1:8000 의 예시 버튼을 눌러 본다.
 
 ```powershell
 python src/server.py
