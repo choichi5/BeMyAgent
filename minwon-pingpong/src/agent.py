@@ -44,14 +44,14 @@ def _spend():
 def _messages(raw):
     """[{role, text}] → API 메시지. 개인정보 형태는 보내기 전에 가린다."""
     if not isinstance(raw, list) or not 0 < len(raw) <= MAX_TURNS:
-        raise service.ToolError("BAD_INPUT", f"messages: 1~{MAX_TURNS}개의 목록이어야 합니다. 길면 새 대화로 시작해 주세요")
+        raise service.ToolError("BAD_INPUT", f"대화는 1~{MAX_TURNS}개 · 길면 새 대화")
     out = []
     for m in raw:
         service._obj(m, "messages", ("role", "text"))
         out.append({"role": service._enum(m, "role", ("user", "assistant")),
                     "content": service.render.mask(service._str(m, "text", 2 * service.MAX_REPLY))})
     if out[0]["role"] != "user" or out[-1]["role"] != "user":
-        raise service.ToolError("BAD_INPUT", "messages: 주민의 말로 시작하고 끝나야 합니다")
+        raise service.ToolError("BAD_INPUT", "messages: 사용자 입력으로 시작·종료")
     return out
 
 
@@ -72,35 +72,35 @@ def answer(raw, schemas):
     except service.ToolError as e:
         return {"error": e.code, "message": str(e)}
     except ImportError:
-        return {"error": "LLM_OFF", "message": "anthropic 패키지가 없습니다"}
+        return {"error": "LLM_OFF", "message": "anthropic 패키지 없음"}
     tools = [{"name": t["name"], "description": t["description"], "input_schema": t["inputSchema"]} for t in schemas]
     try:
         for _ in range(MAX_TRIES):
             if not _spend():
-                return {"error": "LLM_LIMIT", "message": "오늘 쓸 수 있는 횟수를 넘었습니다. 값을 직접 골라 주세요"}
+                return {"error": "LLM_LIMIT", "message": "오늘 한도 초과 · 직접 입력"}
             r = _ask(messages, tools)
             if r.stop_reason in ("refusal", "max_tokens"):  # 잘린 도구 입력은 쓰지 않는다
-                return {"error": "LLM_STOPPED", "message": "답을 만들지 못했습니다. 짧게 다시 적어 주세요"}
+                return {"error": "LLM_STOPPED", "message": "생성 실패 · 짧게 다시 입력"}
             use = next((b for b in r.content if b.type == "tool_use"), None)
             if use is None:
                 text = "".join(b.text for b in r.content if b.type == "text").strip()
-                return {"reply": text} if text else {"error": "LLM_STOPPED", "message": "답이 비었습니다. 다시 적어 주세요"}
+                return {"reply": text} if text else {"error": "LLM_STOPPED", "message": "빈 응답 · 다시 입력"}
             args = use.input
-            out = service.call(use.name, args) if use.name in service.TOOLS else {"error": "BAD_INPUT", "message": "없는 도구입니다"}
+            out = service.call(use.name, args) if use.name in service.TOOLS else {"error": "BAD_INPUT", "message": "없는 도구"}
             if "error" not in out:
                 return {"tool": use.name, "args": args, **out}
             messages += [{"role": "assistant", "content": r.content},
                          {"role": "user", "content": [{"type": "tool_result", "tool_use_id": use.id, "is_error": True,
                                                        "content": f"{out['error']}: {out['message']}"}]}]
-        return {"error": out["error"], "message": "말에서 필요한 값을 뽑지 못했습니다. 값을 직접 골라 주세요"}
+        return {"error": out["error"], "message": "값 추출 실패 · 직접 입력"}
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.BadRequestError, anthropic.NotFoundError) as e:
         print(f"llm {type(e).__name__}", flush=True)  # 키나 입력이 담길 수 있어 내용은 남기지 않는다
-        return {"error": "LLM_CONFIG", "message": "AI 설정에 문제가 있습니다. 값을 직접 골라 주세요"}
+        return {"error": "LLM_CONFIG", "message": "AI 설정 오류 · 직접 입력"}
     except anthropic.RateLimitError:
-        return {"error": "LLM_BUSY", "message": "AI가 바쁩니다. 잠시 뒤에 다시 시도해 주세요"}
+        return {"error": "LLM_BUSY", "message": "AI 혼잡 · 잠시 후 재시도"}
     except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
         print(f"llm {type(e).__name__}", flush=True)
-        return {"error": "LLM_DOWN", "message": "AI에 연결하지 못했습니다. 값을 직접 골라 주세요"}
+        return {"error": "LLM_DOWN", "message": "AI 연결 실패 · 직접 입력"}
     except anthropic.AnthropicError as e:  # 키가 없으면 SDK가 호출 때 알린다
         print(f"llm {type(e).__name__}", flush=True)
-        return {"error": "LLM_CONFIG", "message": "AI 설정에 문제가 있습니다. 값을 직접 골라 주세요"}
+        return {"error": "LLM_CONFIG", "message": "AI 설정 오류 · 직접 입력"}

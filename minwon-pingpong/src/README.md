@@ -1,6 +1,6 @@
 # src — 로컬에서 도는 스모크 구현
 
-Python 3.12 표준 라이브러리만 쓴다(말로 쓰기만 `anthropic` SDK). 설치할 것과 비용이 없다. 쓰는 법은 [../howtouse.md](../howtouse.md)다.
+Python 3.12 표준 라이브러리만 쓴다(말로 입력만 `anthropic` SDK). 설치할 것과 비용이 없다. 쓰는 법은 [../howtouse.md](../howtouse.md)다.
 
 판정 규칙의 본체는 [../reference/engine.py](../reference/engine.py)이고, `service.py`가 그 결과를 두 가지 바꾼다(묶음 이름이 답한 기관이면 재검토 요청, 모르는 기관 이름이면 확신 낮춤).
 
@@ -8,16 +8,16 @@ Python 3.12 표준 라이브러리만 쓴다(말로 쓰기만 `anthropic` SDK). 
 |---|---|
 | `service.py` | 도구 3개, 입력 검증, 기관 이름 통일 |
 | `render.py` | 카드, 초안, 개인정보 가림 |
-| `agent.py` | 말로 쓰기: 외부 LLM API로 값 뽑기 (`LLM_CHAT=1`일 때만, 요금 있음) |
+| `agent.py` | 말로 입력: 외부 LLM API로 값 뽑기 (`LLM_CHAT=1`일 때만, 요금 있음) |
 | `server.py` | 웹 화면 + REST + MCP + `/healthz`, 속도 제한 |
-| `ui.html` | 값을 직접 고르는 웹 화면 (AI 없이 같은 판정). 시연 버튼, 2-가·2-나 비교 |
+| `web/` | 빌드한 웹 화면 (값을 직접 고르며 AI 없이 같은 판정). 원본은 [../ui/](../ui/), 직접 고치지 않는다 |
 | `basis.json` | 조문 원문(2026-12-01 국가법령정보센터 확인), 시행일 |
 | `prompt.md` | 에이전트 시스템 프롬프트와 추출 예시 (초안) |
 | `eval_cases.json` | 자유 입력 평가 20건 (초안, 사람이 확인 전) |
 | `smoke.py` | 서버를 띄워 시나리오를 부르는 점검 |
 | `verify.py` | LLM 없이 하는 검증 (규칙표, 기관 이름, 전체 조합, 무작위 입력) |
 | `llm_eval.py` | 실제 LLM + MCP 평가 (시나리오, 평가 문장 20건, 지시문 공격 5건) |
-| `test_agent.py` | 말로 쓰기 점검 (가짜 API 서버, 요금 없음) |
+| `test_agent.py` | 말로 입력 점검 (가짜 API 서버, 요금 없음) |
 | `ui_smoke.py` | 브라우저로 하는 화면+서버 점검, 시연 GIF, 키 없이 써 보기(`--serve`) |
 | `baseline.py` | 도구 없는 모델과 비교하는 실험 |
 | `PROGRESS.md` | 진행표. 이어서 작업할 때 먼저 읽는다 |
@@ -64,7 +64,7 @@ claude mcp add --transport http minwon http://127.0.0.1:8000/mcp
 - 요청 본문 256KB, 접속 주소당 분당 120회, 연결 10초 제한.
 - 로그인(인증)이 없다. 공개 배포 전에 속도 제한 기준과 공개 범위를 다시 정한다.
 - 브라우저 요청은 로컬 주소에서 온 것만 받는다. `HOST=0.0.0.0`으로 열면 자기 화면에서 온 요청(Origin과 Host가 같음)도 받는다.
-- 외부 라이브러리: 없음. 말로 쓰기를 켤 때만 `requirements-llm.txt`.
+- 외부 라이브러리: 없음. 말로 입력을 켤 때만 `requirements-llm.txt`.
 
 ## 컨테이너 (배포할 때만)
 외부에는 저장소 루트의 `render.yaml`로 Render 무료 웹 서비스에 올린다. 순서는 [사용법](../howtouse.md) 6절이다.

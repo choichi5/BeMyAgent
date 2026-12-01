@@ -102,14 +102,15 @@ md = service.call("judge_reply", trash)["display_markdown"]
 assert "우회국도" not in md and "근거를 알려" in md and '"우리 시 소관이 아니므로"라고 하셨습니다' in md, md
 # 어디로 이송했는지 모르면 받은 기관에 묻게 한다
 md = service.call("judge_reply", {"facts": walk(DONG), "reply": city(named_agency=None, transferred=True)})["display_markdown"]
-assert "어느 기관으로 보냈는지" in md, md
+assert "이송처 확인" in md, md
 # 답할 칸이 없는 질문(설치자)은 묻지 않고 안내하며, 질문도 글도 없는 카드에는 할 일을 적는다
 md = service.call("route_report", dict(facility="가로등", address=DONG, place="도로"))["display_markdown"]
-assert service.render.INSTALLER_NOTE in md and "알려 주시면" not in md, md
+assert service.render.INSTALLER_NOTE in md and "추가 정보" not in md, md
 for facts in (walk("세종특별자치시 한솔동 1"), dict(facility="가로등", address=DONG, place="공공장소"),
               dict(facility="신호표지", address="세종특별자치시 한솔동 1", place="도로")):
     md = service.call("route_report", facts)["display_markdown"]
-    assert "동·읍·면" not in md and ("알려 주시면" in md or "확인하세요" in md or "물어보세요" in md), md
+    notes = ("추가 정보", service.render.INSTALLER_NOTE, service.render.NO_AGENCY_NOTE)
+    assert "동·읍·면" not in md and any(n in md for n in notes), md
 sejong = {"facts": dict(facility="신호표지", address="세종특별자치시 한솔동 1", place="도로"), "reply": city(claimed={})}
 assert service.call("judge_reply", sejong)["result"]["action"] == "이송요청"
 # 카드에 적힌 조문 줄로 근거를 볼 수 있다
@@ -144,10 +145,23 @@ assert service.render.name_of("시장·군수·구청장", DONG) == "한빛시�
 assert service.render.name_of("시장·군수·구청장", "") == "시장·군수·구청장"
 assert service._address("한빛시 새솔로 12-3번지 앞") == "한빛시 새솔로 12-3번지"
 
-# 웹 화면: 열리고, 같은 서버의 요청만 받는다
+# 웹 화면: 빌드된 파일이 열리고, 바깥 자원을 부르지 않으며, 다른 파일에는 닿지 않는다
 with urllib.request.urlopen(BASE + "/", timeout=5) as r:
-    page = r.read().decode()
-    assert r.status == 200 and "frame-ancestors 'none'" in r.headers["Content-Security-Policy"] and "innerHTML" not in page
+    page, policy = r.read().decode(), r.headers["Content-Security-Policy"]
+    assert r.status == 200 and "민원 핑퐁 종결자" in page and "frame-ancestors 'none'" in policy
+    assert "script-src 'self';" in policy and "//" not in page.replace("</", ""), page
+for name, kind in (("app.js", "text/javascript"), ("app.css", "text/css"), ("PretendardVariable.woff2", "font/woff2")):
+    assert "/" + name in server.FILES, name
+    with urllib.request.urlopen(f"{BASE}/{name}", timeout=5) as r:
+        assert r.status == 200 and r.headers["Content-Type"].startswith(kind) and "Content-Encoding" not in r.headers, name
+req = urllib.request.Request(BASE + "/app.js", headers={"Accept-Encoding": "gzip"})
+with urllib.request.urlopen(req, timeout=5) as r:
+    assert r.headers["Content-Encoding"] == "gzip" and __import__("gzip").decompress(r.read()) == server.FILES["/app.js"][1]
+for path in ("/server.py", "/../server.py", "/web/app.js", "/%2e%2e/server.py"):
+    assert http(path)[0] == 404, path
+# 화면 코드는 글자를 HTML로 해석하지 않는다
+for p in (service.HERE.parent / "ui" / "src").glob("*.jsx"):
+    assert "innerHTML" not in p.read_text(encoding="utf-8"), p.name
 server._hits.clear()
 assert http("/api/route_report", CASES[0][1], {"Origin": BASE})[0] == 200
 assert http("/api/route_report", CASES[0][1], {"Origin": "http://evil.example", "Host": "evil.example"})[0] == 403
@@ -163,13 +177,13 @@ for c in json.loads((service.HERE / "eval_cases.json").read_text(encoding="utf-8
 
 # 결론이 달라지는 경우: 2-가와 2-나는 서로의 결론을 가리킨다. 도로가 아니거나 처리하겠다는 답이면 없다
 flip = [service.call("judge_reply", {"facts": walk(a), "reply": city()})["display_markdown"] for a in (MYEON, DONG)]
-assert "동 지역, 시·군·구도라면 → 재검토 요청" in flip[0] and "읍·면 지역, 우회국도·지정국도라면 → 이송 요청" in flip[1], flip
-assert "국가지원지방도라면 → 이송 요청 (확인 필요)" in flip[1], flip[1]
+assert "동 지역, 시·군·구도 → 재검토 요청" in flip[0] and "읍·면 지역, 우회국도·지정국도 → 이송 요청" in flip[1], flip
+assert "국가지원지방도 → 이송 요청 (확인 필요)" in flip[1], flip[1]
 for args in (trash, {"facts": walk(DONG), "reply": city(disposition="처리")}):
-    assert "달라지는 경우" not in service.call("judge_reply", args)["display_markdown"]
-assert "달라지는 경우" not in service.call("route_report", CASES[4][1])["display_markdown"]
+    assert "바뀌는 조건" not in service.call("judge_reply", args)["display_markdown"]
+assert "바뀌는 조건" not in service.call("route_report", CASES[4][1])["display_markdown"]
 
-# 말로 쓰기는 켜지 않으면 닫혀 있고, 잘못된 대화는 AI를 부르기 전에 거절한다
+# 말로 입력은 켜지 않으면 닫혀 있고, 잘못된 대화는 AI를 부르기 전에 거절한다
 assert http("/healthz")[1]["chat"] is server.agent.on() is False and http("/api/chat", {"messages": []})[0] == 404
 for bad in (None, [], [1], [{"role": "system", "text": "x"}], [{"role": "user"}], [{"role": "assistant", "text": "x"}],
             [{"role": "user", "text": "x"}] * 13, [{"role": "user", "text": "x", "y": 1}]):

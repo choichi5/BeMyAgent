@@ -16,10 +16,15 @@ jobs:
           python-version: "3.12"
       - name: 패키지 없이 서버 스모크
         run: python src/smoke.py
-      - name: 말로 쓰기용 SDK
+      - name: 말로 입력용 SDK
         run: pip install -q -r src/requirements-llm.txt
       - name: 전체 점검
         run: python check.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: 화면 빌드 확인
+        run: cd ui && npm ci --ignore-scripts && npx vite build --outDir "$RUNNER_TEMP/web"
       - name: 컨테이너 빌드
         run: docker build -f src/Dockerfile -t minwon .
       - name: 컨테이너 실행 점검

@@ -33,8 +33,8 @@ python src/server.py
 | 바꾸는 것 | 함께 고칠 것 |
 |---|---|
 | 판정 규칙 (`reference/engine.py`, `service.py`) | spec → 엔진 → golden → 제안서 → 영상 대본. 재현키가 바뀌면 PR에 적는다 |
-| 카드 글 (`render.py`) | design 4절, `ui.html`의 줄 머리 처리, 제안서 5절, 영상 대본 |
-| 화면 (`ui.html`) | `python src/ui_smoke.py --no-llm`. 보이는 모양이 바뀌면 `python src/ui_smoke.py`로 GIF도 다시 |
+| 카드 글 (`render.py`) | design 4절, `ui/src/ResultCard.jsx`의 줄 머리 처리, 제안서 5절, 영상 대본 |
+| 화면 (`ui/src`) | `ui`에서 `npm run build` 하고 `src/web`도 커밋. `python src/ui_smoke.py --no-llm`. 보이는 모양이 바뀌면 `python src/ui_smoke.py`로 GIF도 다시 |
 | 도구 입력 (`server.py`의 스키마) | design 2절, `prompt.md`, `service.py` 검증 |
 | 프롬프트 (`prompt.md`) | `llm_eval.py` 다시 실행 (계정 사용량이 든다) |
 | 법령 문구 (`basis.json`) | 국가법령정보센터 원문, design 8절 |

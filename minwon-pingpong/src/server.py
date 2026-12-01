@@ -1,8 +1,9 @@
 """로컬 서버: 웹 화면(GET /), REST(POST /api/<tool>), MCP(POST /mcp), GET /healthz. 표준 라이브러리만 쓴다.
-말로 쓰기(POST /api/chat)만 외부 LLM API를 부르며 LLM_CHAT=1일 때 열린다(agent.py).
+말로 입력(POST /api/chat)만 외부 LLM API를 부르며 LLM_CHAT=1일 때 열린다(agent.py).
 
 실행: python server.py   (HOST, PORT 환경변수. 기본 127.0.0.1:8000)
 """
+import gzip
 import json
 import os
 import threading
@@ -20,11 +21,25 @@ MAX_BODY = 256 * 1024
 RATE, WINDOW = 120, 60.0
 _hits, _lock = {}, threading.Lock()
 LOOPBACK = ("localhost", "127.0.0.1", "::1")
-PAGE = (service.HERE / "ui.html").read_bytes()
 # 화면은 자기 서버만 부르고, 바깥 자원을 싣지 않으며, 다른 사이트에 끼워 넣을 수 없다
-PAGE_HEADERS = {"Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff",
-                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
-                                           "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}
+PAGE_HEADERS = {"X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                                           "font-src 'self'; img-src 'self' data:; connect-src 'self'; "
+                                           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+         ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
+
+
+def _files(folder):
+    """빌드된 화면(ui/ → src/web)을 켤 때 읽어 둔다. 여기 있는 이름만 보여 주므로 다른 파일에는 닿지 않는다."""
+    out = {}
+    for p in folder.iterdir():
+        data = p.read_bytes()
+        out["/" + p.name] = (TYPES[p.suffix], data, None if p.suffix == ".woff2" else gzip.compress(data, mtime=0))
+    return {**out, "/": out["/index.html"]}
+
+
+FILES = _files(service.HERE / "web")
 
 
 def allowed(ip, now):
@@ -128,12 +143,18 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if urlsplit(self.path).path == "/":
+        found = FILES.get(urlsplit(self.path).path)
+        if found:
+            kind, data, small = found
+            headers = {**PAGE_HEADERS, "Content-Type": kind, "Vary": "Accept-Encoding",
+                       "Cache-Control": "public, max-age=86400" if kind == "font/woff2" else "no-cache"}
+            if small and "gzip" in self.headers.get("Accept-Encoding", ""):
+                data, headers["Content-Encoding"] = small, "gzip"
             self.send_response(200)
-            for name, value in {**PAGE_HEADERS, "Content-Length": str(len(PAGE))}.items():
+            for name, value in {**headers, "Content-Length": str(len(data))}.items():
                 self.send_header(name, value)
             self.end_headers()
-            return self.wfile.write(PAGE)
+            return self.wfile.write(data)
         if self.path == "/healthz":
             return self.send(200, {"ok": True, "rules": service.engine.RULES, "chat": agent.on()})
         self.send(405 if self.path == "/mcp" else 404, {"error": "NOT_FOUND"})
@@ -156,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
         if origin and not own and urlsplit(origin).hostname not in LOOPBACK:
             return self.send(403, {"error": "FORBIDDEN_ORIGIN"})
         if not allowed(self.client_address[0], time.monotonic()):
-            return self.send(429, {"error": "TOO_MANY_REQUESTS", "message": "잠시 뒤에 다시 시도해 주세요"})
+            return self.send(429, {"error": "TOO_MANY_REQUESTS", "message": "요청 과다 · 잠시 후 재시도"})
         try:
             body = json.loads(raw)
         except (ValueError, RecursionError):
@@ -167,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(202) if out is None else self.send(200, out)
             if self.path == "/api/chat":
                 if not agent.on():
-                    return self.send(404, {"error": "LLM_OFF", "message": "말로 쓰기가 꺼져 있습니다"})
+                    return self.send(404, {"error": "LLM_OFF", "message": "말로 입력 꺼짐"})
                 start = time.perf_counter()
                 out = agent.answer(body.get("messages") if isinstance(body, dict) else None, TOOLS)
                 log("chat", out, start)

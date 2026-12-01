@@ -1,4 +1,4 @@
-"""말로 쓰기(agent.py) 점검: 가짜 API 서버를 띄워 실제 SDK로 부른다. 요금과 키가 들지 않는다.
+"""말로 입력(agent.py) 점검: 가짜 API 서버를 띄워 실제 SDK로 부른다. 요금과 키가 들지 않는다.
 
 준비: pip install -r requirements-llm.txt   실행: python test_agent.py
 """

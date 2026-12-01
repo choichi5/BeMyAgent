@@ -25,7 +25,8 @@
 | [reference/engine.py](reference/engine.py) | 판정 규칙의 본체. `src/service.py`가 결과를 두 가지 바꾼다(6절) |
 | [../render.yaml](../render.yaml) | Render 무료 웹 서비스 설정 (`plan: free`) |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) · [../AGENTS.md](../AGENTS.md) | 협업 방법, AI 코딩 도구용 지침 |
-| [src/agent.py](src/agent.py) | 말로 쓰기: 외부 LLM API로 값만 뽑는다. `LLM_CHAT=1`일 때만 ([사용법](howtouse.md) 5절) |
+| [src/agent.py](src/agent.py) | 말로 입력: 외부 LLM API로 값만 뽑는다. `LLM_CHAT=1`일 때만 ([사용법](howtouse.md) 5절) |
+| [ui/](ui/) → `src/web/` | 웹 화면: React, Meta Astryx(MIT), Pretendard 글꼴. 빌드 결과를 올려 두어 실행에는 Node가 필요 없다 |
 | [src/](src/README.md) | 서버(REST·MCP), 웹 화면, 카드·초안, 프롬프트, 점검 스크립트, Dockerfile |
 | [.github/workflows/ci.yml](../.github/workflows/ci.yml) | 푸시할 때마다 테스트, 컨테이너 빌드, 실행 점검 |
 | [제안서.md](제안서.md) · [pdf/](pdf/) | 기획서 원본과 제출용 PDF |
@@ -38,7 +39,7 @@
 
 ## 3. 실행과 점검
 
-`minwon-pingpong` 폴더에서 실행한다. 설치할 것은 없다(Python 3.12, 말로 쓰기만 `pip install -r src/requirements-llm.txt`). 전체 점검은 `python check.py`다.
+`minwon-pingpong` 폴더에서 실행한다. 설치할 것은 없다(Python 3.12, 말로 입력만 `pip install -r src/requirements-llm.txt`). 전체 점검은 `python check.py`다.
 
 ```powershell
 python src/server.py
@@ -61,7 +62,7 @@ python src/llm_eval.py --model haiku --repeat 10
 | `server.py` | http://127.0.0.1:8000 웹 화면, `/mcp`, `/api/<도구>`, `/healthz` |
 | `smoke.py` | 시나리오 재현키(REST·MCP), 오류 처리, 속도 제한, 웹 화면, 평가 문장의 기대값 |
 | `verify.py` | 도로 규칙표 35칸, 기관 이름, 카드 조합, 무작위 입력 |
-| `ui_smoke.py` | 브라우저로 화면+서버, 말로 쓰기 시나리오 4개(Haiku), [시연 GIF](gif/8_실제화면_시연.gif). 빌더 없이 돈다 |
+| `ui_smoke.py` | 브라우저로 화면+서버, 말로 입력 시나리오 4개(Haiku), [시연 GIF](gif/8_실제화면_시연.gif). 빌더 없이 돈다 |
 | `llm_eval.py` | 실제 LLM이 MCP로 도구를 부른 결과. 계정 사용량이 든다 |
 | `build_form.py`, `build_visual.py` | PDF와 그림을 덮어쓴다. Edge 필요(그림은 Pillow도) |
 
@@ -89,8 +90,8 @@ python src/llm_eval.py --model haiku --repeat 10
 |---|---|---|
 | 시스템 프롬프트 | 지시문 칸에 `---` 아래를 붙여 넣는다 | `src/prompt.md` |
 | 판정 도구 3개 | MCP URL 연결(외부 주소 필요). 안 되면 코드 도구로 옮긴다 | 서버: `src/server.py`. 코드 도구: `reference/engine.py`, `src/service.py`, `src/render.py`, `src/basis.json` (`service.py`의 `reference` 경로도 맞춘다) |
-| 말로 쓰기 | 빌더의 모델이 대신한다. 외부 키를 받으면 Haiku를 고른다 | `src/agent.py`는 옮기지 않는다 |
-| 웹 화면 | 옮기지 않는다. 빌더 화면을 쓴다 | `src/ui.html` |
+| 말로 입력 | 빌더의 모델이 대신한다. 외부 키를 받으면 Haiku를 고른다 | `src/agent.py`는 옮기지 않는다 |
+| 웹 화면 | 옮기지 않는다. 빌더 화면을 쓴다 | `ui/`, `src/web/` |
 | 카드 표시 | 우리 화면은 서버 카드를 그대로 보여 주지만 빌더에서는 모델이 옮겨 적는다. 빠뜨리는지 본다 | |
 | 확인과 영상 | 시나리오 4개를 새 대화에서 실행해 재현키를 비교하고 다시 녹화한다 | 제안서 5절 |
 
@@ -132,9 +133,9 @@ python src/llm_eval.py --model haiku --repeat 10
 - 로그인(인증)이 없다. 속도 제한은 접속 주소별이라 프록시(Render) 뒤에서는 모두 한 주소가 된다. 전체가 분당 120회를 나눠 쓴다.
 - 표찰 회사와 답한 회사의 이름이 다르게 적히면("한전"과 "한국전력공사") 다른 회사로 본다.
 - 동·면으로 끝나는 일반 낱말(예: "이동")은 지역 이름으로 읽을 수 있다.
-- 말로 쓰기는 가짜 API 서버로만 시험했다. 실제 키로 부른 적이 없다. 로그인이 없어 외부 주소에서 켜면 누구나 키 주인의 요금을 쓸 수 있다(하루 50회, 다시 켜면 0부터).
-- "결론이 달라지는 경우"는 주소와 도로 종류만 바꿔 본다. 자리나 표찰은 보지 않는다.
-- `llm_eval.py`는 CI에서 돌지 않는다. 카드의 줄 머리 형식은 `ui.html`이, 제안서 5절의 입력 형식은 `llm_eval.py`가 읽으므로 바꿀 때 함께 확인한다.
+- 말로 입력은 가짜 API 서버로만 시험했다. 실제 키로 부른 적이 없다. 로그인이 없어 외부 주소에서 켜면 누구나 키 주인의 요금을 쓸 수 있다(하루 50회, 다시 켜면 0부터).
+- "결론이 바뀌는 조건"은 주소와 도로 종류만 바꿔 본다. 자리나 표찰은 보지 않는다.
+- `llm_eval.py`는 CI에서 돌지 않는다. 카드의 줄 머리 형식은 `ui/src/ResultCard.jsx`가, 제안서 5절의 입력 형식은 `llm_eval.py`가 읽으므로 바꿀 때 함께 확인한다.
 
 ## 8. 공모전 조건
 
