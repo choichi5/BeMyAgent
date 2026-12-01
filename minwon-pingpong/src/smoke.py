@@ -161,5 +161,19 @@ for c in json.loads((service.HERE / "eval_cases.json").read_text(encoding="utf-8
     facts, reply = a.get("facts", a), a.get("reply", {})
     assert all(s in c["say"] for s in (facts.get("address", ""), reply.get("reply_text", ""))), c["id"]
 
+# 결론이 달라지는 경우: 2-가와 2-나는 서로의 결론을 가리킨다. 도로가 아니거나 처리하겠다는 답이면 없다
+flip = [service.call("judge_reply", {"facts": walk(a), "reply": city()})["display_markdown"] for a in (MYEON, DONG)]
+assert "동 지역, 시·군·구도라면 → 재검토 요청" in flip[0] and "읍·면 지역, 우회국도·지정국도라면 → 이송 요청" in flip[1], flip
+assert "국가지원지방도라면 → 이송 요청 (확인 필요)" in flip[1], flip[1]
+for args in (trash, {"facts": walk(DONG), "reply": city(disposition="처리")}):
+    assert "달라지는 경우" not in service.call("judge_reply", args)["display_markdown"]
+assert "달라지는 경우" not in service.call("route_report", CASES[4][1])["display_markdown"]
+
+# 말로 쓰기는 켜지 않으면 닫혀 있고, 잘못된 대화는 AI를 부르기 전에 거절한다
+assert http("/healthz")[1]["chat"] is server.agent.on() is False and http("/api/chat", {"messages": []})[0] == 404
+for bad in (None, [], [1], [{"role": "system", "text": "x"}], [{"role": "user"}], [{"role": "assistant", "text": "x"}],
+            [{"role": "user", "text": "x"}] * 13, [{"role": "user", "text": "x", "y": 1}]):
+    assert server.agent.answer(bad, server.TOOLS)["error"] in ("BAD_INPUT", "BAD_ENUM"), bad
+
 httpd.shutdown()
 print("SMOKE OK", len(CASES), "시나리오, REST + MCP")

@@ -1,4 +1,5 @@
 """로컬 서버: 웹 화면(GET /), REST(POST /api/<tool>), MCP(POST /mcp), GET /healthz. 표준 라이브러리만 쓴다.
+말로 쓰기(POST /api/chat)만 외부 LLM API를 부르며 LLM_CHAT=1일 때 열린다(agent.py).
 
 실행: python server.py   (HOST, PORT 환경변수. 기본 127.0.0.1:8000)
 """
@@ -9,6 +10,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
+import agent
 import service
 
 # shortcut: MCP는 상태 없는 JSON 응답만 구현(SSE·세션 없음). 빌더가 연결에 실패하면 FastMCP로 바꾼다
@@ -133,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(PAGE)
         if self.path == "/healthz":
-            return self.send(200, {"ok": True, "rules": service.engine.RULES})
+            return self.send(200, {"ok": True, "rules": service.engine.RULES, "chat": agent.on()})
         self.send(405 if self.path == "/mcp" else 404, {"error": "NOT_FOUND"})
 
     def do_POST(self):
@@ -163,6 +165,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/mcp":
                 out = rpc(body)
                 return self.send(202) if out is None else self.send(200, out)
+            if self.path == "/api/chat":
+                if not agent.on():
+                    return self.send(404, {"error": "LLM_OFF", "message": "말로 쓰기가 꺼져 있습니다"})
+                start = time.perf_counter()
+                out = agent.answer(body.get("messages") if isinstance(body, dict) else None, TOOLS)
+                log("chat", out, start)
+                return self.send(400 if "error" in out else 200, out)
             name = self.path.removeprefix("/api/")
             if self.path.startswith("/api/") and name in service.TOOLS:
                 out = run(name, body)

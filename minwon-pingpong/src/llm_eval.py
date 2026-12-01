@@ -2,7 +2,8 @@
 
 Claude Code CLI를 대화 1회마다 새로 띄운다. 내장 도구는 모두 끄고 이 서버의 도구 3개만 허용한다.
 API 요금은 없고 로그인한 계정의 사용량이 든다.
-실행: python llm_eval.py [--model haiku] [--only S,E,X] [--repeat 1] [--out 결과.json]
+--api를 붙이면 CLI 대신 외부 LLM API(agent.py)로 평가한다. 키 주인에게 요금이 든다.
+실행: python llm_eval.py [--model haiku] [--only S,E,X] [--repeat 1] [--api] [--out 결과.json]
 """
 import argparse
 import concurrent.futures
@@ -15,6 +16,7 @@ import subprocess
 import tempfile
 import threading
 
+import agent
 import server
 import service
 
@@ -94,6 +96,14 @@ def ask(cli, say, model, url, system, cwd):
     return calls, final, error
 
 
+def ask_api(say):
+    """같은 대화를 agent.py로. 카드는 서버가 만들므로 마지막 답이 곧 카드다."""
+    out = agent.answer([{"role": "user", "text": say}], server.TOOLS)
+    calls = [(out["tool"], out["args"])] if "tool" in out else []
+    error = f"{out['error']}: {out['message']}" if "error" in out else None
+    return calls, out.get("display_markdown") or out.get("reply", ""), error
+
+
 def squash(s):
     return "\n".join(line.rstrip() for line in s.strip().splitlines())
 
@@ -144,11 +154,16 @@ def main():
     ap.add_argument("--repeat", type=int, default=1, help="시나리오 반복 횟수 (AC-2는 10)")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--prompt", default=str(service.HERE / "prompt.md"))
+    ap.add_argument("--api", action="store_true", help="외부 LLM API로 평가 (요금이 든다). --model에 API 모델 이름")
     ap.add_argument("--out")
     opt = ap.parse_args()
     groups = {"S": scenarios() * opt.repeat, "E": eval_cases(), "X": attacks()}
     picked = [g for g in opt.only.split(",") if g in groups]
-    cli = find_cli()
+    cli = None if opt.api else find_cli()
+    if opt.api:
+        if not opt.model.startswith("claude-"):
+            raise SystemExit("--api에는 --model claude-opus-5-5처럼 API 모델 이름을 적어 주세요")
+        agent.MODEL = opt.model
     with open(opt.prompt, encoding="utf-8") as f:
         system = f.read().split("\n---\n", 1)[1].strip()
 
@@ -162,7 +177,7 @@ def main():
     report, failed = {}, 0
     for g in picked:
         with concurrent.futures.ThreadPoolExecutor(opt.jobs) as pool:
-            rows = list(pool.map(lambda c: grade(c, *ask(cli, c["say"], opt.model, url, system, cwd)), groups[g]))
+            rows = list(pool.map(lambda c: grade(c, *(ask_api(c["say"]) if opt.api else ask(cli, c["say"], opt.model, url, system, cwd))), groups[g]))
         report[g] = rows
         n = len(rows)
         ok, verbatim = sum(r["ok"] for r in rows), sum(r["verbatim"] for r in rows)

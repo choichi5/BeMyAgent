@@ -1,0 +1,12 @@
+# AI 코딩 도구용 지침
+
+- 먼저 읽을 것: `minwon-pingpong/HANDOFF.md`, `minwon-pingpong/src/PROGRESS.md`. 요구사항은 `minwon-pingpong/specs/spec.md`가 기준이다.
+- 작업 방법과 함께 고칠 파일은 `CONTRIBUTING.md`에 있다.
+- 고친 뒤 `minwon-pingpong`에서 `python check.py`를 통과시킨다.
+- 시나리오 재현키 `a9a0e55a`, `afcefa5f`, `1260e7a7`, `7575cbbd`는 바꾸지 않는다.
+- 판정은 코드 규칙만 한다. LLM이 판정하거나 카드를 다시 쓰게 만들지 않는다.
+- 판정 서버는 Python 표준 라이브러리만 쓴다. 외부 패키지는 `src/agent.py`(말로 쓰기)만 쓴다.
+- 법령 문구를 기억으로 쓰거나 고치지 않는다.
+- 저장소는 공개다. 키·토큰·개인정보를 넣지 않는다. 요금이 드는 서버를 쓰지 않는다. 외부 LLM API는 사용자가 키를 넣고 켠 경우에만 부른다.
+- 배포, 가입, 제출은 사람이 한다.
+- 문서는 한국어로 짧게, 표를 먼저 쓴다.

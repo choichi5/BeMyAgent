@@ -95,13 +95,15 @@ def _names(cands, address):
     return " 또는 ".join(dict.fromkeys(name_of(c["agency"], address) for c in cands)) or "미정"
 
 
-def _card(title, to, conf, why, ids, draft=None, caveats=(), extra=(), key=""):
+def _card(title, to, conf, why, ids, draft=None, caveats=(), extra=(), key="", flips=()):
     out = [f"## {title}", f"**보낼 곳:** {to} · **확신:** {conf}", "", *why]
     if ids:
         out += ["", "**근거 조문**", *_law_lines(ids)]
     out += list(extra)
     if draft:
         out += ["", "**복사할 글** (직접 확인하고 제출하세요)", *("> " + line for line in draft.split("\n"))]
+    if flips:
+        out += ["", "**결론이 달라지는 경우**", *(f"- {', '.join(labels)}라면 → {new}" for labels, new in flips)]
     if caveats:
         out += ["", *(f"⚠️ {c}" for c in caveats)]
     return "\n".join(out + ["", f"`기준표 {RULES} · 재현키 {key}`"])
@@ -111,7 +113,7 @@ def _on_road(f):
     return f["facility"] in ("보도도로", "가로등") and f["place"] == "도로"
 
 
-def route_card(f, r, key):
+def route_card(f, r, key, flips=()):
     addr, conf = f["address"], r["confidence"]
     if conf == "긴급":
         return _card("긴급 안내", "119·112", conf, [EMERGENCY_NOTE], [], key=key)
@@ -136,10 +138,10 @@ def route_card(f, r, key):
     elif not draft and not asks:  # 질문도 글도 없는 막다른 카드를 만들지 않는다
         why.append(NO_AGENCY_NOTE)
     return _card("신고할 곳" if draft else "확인이 필요합니다", _names(cands[:1], addr) if draft else "아직 미정",
-                 conf, why, ids, draft, caveats, extra, key)
+                 conf, why, ids, draft, caveats, extra, key, flips)
 
 
-def reply_card(f, reply, history, r, key):
+def reply_card(f, reply, history, r, key, flips=()):
     addr, act, after = f["address"], r["action"], r["after"]
     conf, cands = after["confidence"], after["candidates"]
     if act == "긴급안내":
@@ -207,7 +209,7 @@ def reply_card(f, reply, history, r, key):
             f"{clean(s.get('quote') or '') or '-'} |" for n, s in enumerate(steps, 1)]
     extra = ["", "**알려 주세요**", *(f"- {a}" for a in asks)] if asks else []
     extra += ["", f"**왕복 기록** (이송 {r['transfers']}회)", "| # | 기관 | 답 | 이송 | 회신 문장 |", "|---|---|---|---|---|", *rows]
-    return _card(f"{TITLE[act]}", to, conf, why, ids, draft, caveats, extra, key)
+    return _card(f"{TITLE[act]}", to, conf, why, ids, draft, caveats, extra, key, flips)
 
 
 def basis_card(entries):

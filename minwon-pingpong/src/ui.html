@@ -63,6 +63,12 @@
     <button type="button" id="compare" class="primary">2-가·2-나 나란히 비교</button>
   </div>
 
+  <form id="chat" hidden style="margin-top:16px">
+    <label for="say"><strong>말로 쓰기</strong> — 적은 말을 외부 AI(Anthropic Claude)에 보냅니다. 이름·전화번호는 지워 주세요.</label>
+    <textarea id="say" maxlength="4000" required placeholder="경기도 한빛시 새솔동 12 앞 도로의 보도블록이 깨졌어요. 시청이 이렇게 답했어요. …"></textarea>
+    <p class="row"><button type="submit" class="primary" id="chat-send">보내기</button><button type="button" id="chat-new">새 대화</button><span id="chat-state" aria-live="polite"></span></p>
+  </form>
+
   <div class="cols" id="cols" style="margin-top:16px">
     <form id="form">
       <div class="row" role="group" aria-label="하려는 일">
@@ -317,6 +323,26 @@ $("add-history").onclick = () => {
   $("claimed_road").value = $("claimed_place").value = "모름";
   fillQuotes(""); drawHistory(); $("reply_text").focus();
 };
+// 말로 쓰기: AI는 값만 뽑고 카드는 서버가 만든다. 서버가 켠 경우에만 보인다.
+let talk = [];
+fetch("/healthz").then(r => r.json()).then(h => $("chat").hidden = !h.chat).catch(() => {});
+$("chat-new").onclick = () => { talk = []; $("say").value = ""; $("chat-state").textContent = "새 대화입니다."; };
+$("chat").addEventListener("submit", async e => {
+  e.preventDefault();
+  const next = [...talk, {role:"user", text:$("say").value}];
+  $("chat-send").disabled = $("chat-new").disabled = true;
+  $("chat-state").textContent = "읽는 중입니다…";
+  try {
+    const out = await call("chat", {messages: next});
+    $("cols").classList.remove("wide");
+    $("out").classList.remove("pair");
+    $("out").replaceChildren(out.reply ? el("section", out.reply) : out.tool === "get_basis" ? renderCard(out.display_markdown) : cardFor(out));
+    talk = [...next, {role:"assistant", text: out.reply || out.display_markdown}];
+    $("say").value = "";
+    $("chat-state").textContent = out.reply ? "AI의 질문입니다. 판정이 아닙니다." : "카드는 코드 규칙이 만들었습니다.";
+  } catch (err) { $("chat-state").textContent = err.message; }
+  $("chat-send").disabled = $("chat-new").disabled = false;
+});
 document.querySelectorAll("[data-demo]").forEach(b => b.onclick = () => { const d = DEMO[b.dataset.demo]; load(d); show([job(d)]); });
 $("compare").onclick = () => show([
   job(DEMO["2-가"], "주소: 한빛시 솔내면 34 · 답은 같음"),

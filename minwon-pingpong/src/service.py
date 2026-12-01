@@ -138,10 +138,41 @@ def _done(result, markdown):
     return {"result": result, "key": engine.key(result), "display_markdown": render.mask(markdown)}
 
 
+ROAD_LABEL = {"국도": "국도", "국도예외": "우회국도·지정국도", "지방도": "지방도", "국지도": "국가지원지방도",
+              "특광역시도": "특별·광역시도", "시군구도": "시·군·구도"}
+
+
+def _flips(known, outcome):
+    """도로 시설에서 주소(동↔읍·면)나 도로 종류가 달랐다면 결론이 바뀌는 경우: [(조건들, 바뀐 결론)].
+
+    outcome(바꿀 값) → 결론 이름. 판정 결과와 재현키에는 넣지 않고 카드에만 보여 준다."""
+    if not render._on_road(known):
+        return []
+    region, base, found = engine.region_of(known["address"]), outcome({}), {}
+    tries = []
+    if region.startswith("시_"):
+        other, town = ("읍·면 지역", "면") if region == "시_동" else ("동 지역", "동")
+        moved = re.sub(r"([가-힣]+)\d*(?:동|읍|면|\d가)(?=\s|$)", lambda m: m[1] + town, known["address"], count=1)
+        tries.append((other, {"address": moved}))
+    tries += [(label, {"road": road}) for road, label in ROAD_LABEL.items()
+              if road != known["road"] and (road != "특광역시도" or region.startswith("특광역시"))]
+    for label, patch in tries:
+        new = outcome(patch)
+        if new != base:
+            found.setdefault(new, []).append(label)
+    return [(labels, new) for new, labels in found.items()]
+
+
 def route_report(args):
     f = _facts(args)
     result = engine.route(f)
-    return _done(result, render.route_card(f, result, engine.key(result)))
+
+    def outcome(patch):
+        r = engine.route({**f, **patch})
+        return "확인 필요" if r["confidence"] == "확인 필요" else render._names(r["candidates"][:1], f["address"])
+
+    flips = _flips(f, outcome) if result["confidence"] != "긴급" else []
+    return _done(result, render.route_card(f, result, engine.key(result), flips))
 
 
 def judge_reply(args):
@@ -167,7 +198,20 @@ def judge_reply(args):
                         "disposition": _enum(h, "disposition", DISPOSITION), "transferred": _bool(h, "transferred"),
                         "quote": _str(h, "quote", MAX_REPLY, "")})
 
-    result = engine.judge_reply(f, reply, history)
+    result = _judge(f, reply, history, known)
+
+    def outcome(patch):
+        # claimed에 address를 넣어도 되는 것은 엔진이 claimed를 facts 위에 덮기 때문이다
+        r = _judge(f, {**reply, "claimed": {**reply["claimed"], **patch}}, history, known)
+        return render.TITLE[r["action"]] + (" (확인 필요)" if r["action"] == "이송요청" and r["after"]["confidence"] == "확인 필요" else "")
+
+    flips = _flips({**f, **reply["claimed"]}, outcome)
+    return _done(result, render.reply_card(f, reply, history, result, engine.key(result), flips))
+
+
+def _judge(f, reply, history, known):
+    """엔진 판정 + 보정 두 가지."""
+    result, me = engine.judge_reply(f, reply, history), reply["from_agency"]
     if "error" in result:
         raise ToolError(result["error"], "근거 문장이 회신 원문에 글자 그대로 없습니다")
     after = result["after"]
@@ -179,7 +223,7 @@ def judge_reply(args):
     # 모르는 기관 이름이면 확신을 한 단계 낮춘다. 후보와 글자가 같으면(표찰의 회사) 아는 이름이다
     if not known and me != top:
         after["confidence"] = {"확정": "유력", "유력": "확인 필요"}.get(after["confidence"], after["confidence"])
-    return _done(result, render.reply_card(f, reply, history, result, engine.key(result)))
+    return result
 
 
 def get_basis(args):

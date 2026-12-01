@@ -14,12 +14,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 참조 엔진 정답
-        run: cd reference && python test_engine.py
-      - name: 서버 스모크
+      - name: 패키지 없이 서버 스모크
         run: python src/smoke.py
-      - name: LLM 없는 검증
-        run: python src/verify.py
+      - name: 말로 쓰기용 SDK
+        run: pip install -q -r src/requirements-llm.txt
+      - name: 전체 점검
+        run: python check.py
       - name: 컨테이너 빌드
         run: docker build -f src/Dockerfile -t minwon .
       - name: 컨테이너 실행 점검
