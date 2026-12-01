@@ -61,6 +61,7 @@ python src/llm_eval.py --model haiku --repeat 10
 | `server.py` | http://127.0.0.1:8000 웹 화면, `/mcp`, `/api/<도구>`, `/healthz` |
 | `smoke.py` | 시나리오 재현키(REST·MCP), 오류 처리, 속도 제한, 웹 화면, 평가 문장의 기대값 |
 | `verify.py` | 도로 규칙표 35칸, 기관 이름, 카드 조합, 무작위 입력 |
+| `ui_smoke.py` | 브라우저로 화면+서버, 말로 쓰기 시나리오 4개(Haiku), [시연 GIF](gif/8_실제화면_시연.gif). 빌더 없이 돈다 |
 | `llm_eval.py` | 실제 LLM이 MCP로 도구를 부른 결과. 계정 사용량이 든다 |
 | `build_form.py`, `build_visual.py` | PDF와 그림을 덮어쓴다. Edge 필요(그림은 Pillow도) |
 
@@ -80,6 +81,18 @@ python src/llm_eval.py --model haiku --repeat 10
 | 7 | 12/9 동결 빌드에서 기획서 문장을 화면과 대조, `v1.0.0` 태그 (TC-04) | |
 | 8 | 영상 녹화·업로드, 증빙의 ⚠️ 정리, 증빙 PDF 다시 만들기, 제출 (TC-05) | |
 | 선택 | GitHub 저장소를 비공개로 바꿀지, `smoke-impl`을 `main`에 합칠지 | |
+
+### 빌더가 열리면 옮길 것
+2026-12-01 사용자 결정: 지금은 빌더 없이 우리 화면과 서버로 확인하고, 빌더가 열리면 옮긴다.
+
+| 지금 | 빌더에서 | 파일 |
+|---|---|---|
+| 시스템 프롬프트 | 지시문 칸에 `---` 아래를 붙여 넣는다 | `src/prompt.md` |
+| 판정 도구 3개 | MCP URL 연결(외부 주소 필요). 안 되면 코드 도구로 옮긴다 | 서버: `src/server.py`. 코드 도구: `reference/engine.py`, `src/service.py`, `src/render.py`, `src/basis.json` (`service.py`의 `reference` 경로도 맞춘다) |
+| 말로 쓰기 | 빌더의 모델이 대신한다. 외부 키를 받으면 Haiku를 고른다 | `src/agent.py`는 옮기지 않는다 |
+| 웹 화면 | 옮기지 않는다. 빌더 화면을 쓴다 | `src/ui.html` |
+| 카드 표시 | 우리 화면은 서버 카드를 그대로 보여 주지만 빌더에서는 모델이 옮겨 적는다. 빠뜨리는지 본다 | |
+| 확인과 영상 | 시나리오 4개를 새 대화에서 실행해 재현키를 비교하고 다시 녹화한다 | 제안서 5절 |
 
 ## 5. 하지 않은 것
 

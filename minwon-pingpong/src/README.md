@@ -18,6 +18,7 @@ Python 3.12 표준 라이브러리만 쓴다(말로 쓰기만 `anthropic` SDK). 
 | `verify.py` | LLM 없이 하는 검증 (규칙표, 기관 이름, 전체 조합, 무작위 입력) |
 | `llm_eval.py` | 실제 LLM + MCP 평가 (시나리오, 평가 문장 20건, 지시문 공격 5건) |
 | `test_agent.py` | 말로 쓰기 점검 (가짜 API 서버, 요금 없음) |
+| `ui_smoke.py` | 브라우저로 하는 화면+서버 점검, 시연 GIF, 키 없이 써 보기(`--serve`) |
 | `baseline.py` | 도구 없는 모델과 비교하는 실험 |
 | `PROGRESS.md` | 진행표. 이어서 작업할 때 먼저 읽는다 |
 

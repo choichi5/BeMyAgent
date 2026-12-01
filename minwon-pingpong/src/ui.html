@@ -326,7 +326,14 @@ $("add-history").onclick = () => {
 // 말로 쓰기: AI는 값만 뽑고 카드는 서버가 만든다. 서버가 켠 경우에만 보인다.
 let talk = [];
 fetch("/healthz").then(r => r.json()).then(h => $("chat").hidden = !h.chat).catch(() => {});
-$("chat-new").onclick = () => { talk = []; $("say").value = ""; $("chat-state").textContent = "새 대화입니다."; };
+$("chat-new").onclick = () => {
+  talk = [];
+  $("say").value = "";
+  $("chat-state").textContent = "새 대화입니다.";
+  $("cols").classList.remove("wide");
+  $("out").classList.remove("pair");
+  $("out").replaceChildren(el("section", "위에 상황을 적고 보내기를 눌러 주세요."));  // 지난 대화의 카드를 남기지 않는다
+};
 $("chat").addEventListener("submit", async e => {
   e.preventDefault();
   const next = [...talk, {role:"user", text:$("say").value}];

@@ -114,7 +114,14 @@ Invoke-RestMethod http://127.0.0.1:8000/api/route_report -Method Post -ContentTy
 
 외부 LLM API(Anthropic Claude)가 주민의 말에서 **값만 뽑는다.** 판정과 카드는 지금까지와 같은 코드 규칙이 만들고, 모델은 카드를 옮겨 적지 않는다. 그래서 카드가 중간에 바뀌지 않는다.
 
-### 켜기
+### API 키 없이 이 PC에서 써 보기
+Claude Code(데스크톱 앱 또는 CLI)에 로그인돼 있으면 키 없이 같은 화면을 쓸 수 있다. API 요금은 없고 **계정 사용량**이 든다. 이 PC에서만 열린다.
+
+```powershell
+python src/ui_smoke.py --serve
+```
+
+### API 키로 켜기
 키는 [Claude Console](https://platform.claude.com)에서 직접 만든다. **키를 파일, 문서, 채팅, 영상에 남기지 않는다.**
 
 1. Console에서 **지출 한도를 먼저 정한다.** 이것이 진짜 요금 상한이다.
@@ -208,6 +215,18 @@ Render 무료 웹 서비스를 쓴다. 가입과 배포는 사람이 직접 한�
 
 ```powershell
 python check.py
+```
+
+화면과 서버를 진짜 브라우저로 점검한다(`pip install playwright pillow`, PC의 Edge 사용).
+
+```powershell
+python src/ui_smoke.py --no-llm
+```
+
+말로 쓰기까지 실제 Haiku로 확인하고 [시연 GIF](gif/8_실제화면_시연.gif)를 다시 만든다(계정 사용량이 든다).
+
+```powershell
+python src/ui_smoke.py
 ```
 
 실제 AI 모델 평가(로그인한 계정의 사용량이 든다):
