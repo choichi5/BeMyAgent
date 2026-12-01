@@ -1,0 +1,10 @@
+# Render 무료 웹 서비스 설정. plan을 지우면 유료 요금제가 기본값이 되므로 지우지 않는다.
+# 조건과 순서는 minwon-pingpong/specs/design.md 7절.
+services:
+  - type: web
+    name: minwon-pingpong
+    runtime: docker
+    plan: free
+    rootDir: minwon-pingpong
+    dockerfilePath: ./src/Dockerfile
+    healthCheckPath: /healthz

@@ -17,6 +17,7 @@ MAYOR, GOV, MOLIT, METRO = "시장", "도지사", "국토교통부장관", "특�
 LOCAL = "시장·군수·구청장"
 EMERGENCY = ("감전", "불꽃", "스파크", "무너", "붕괴", "땅꺼짐", "싱크홀", "가스 냄새", "쓰러질")
 METRO_SHORT = tuple("서울 부산 대구 인천 광주 대전 울산".split())
+NOT_TOWN = ("가동", "나동", "상가동", "노면", "도로면")  # 동·면으로 끝나지만 지역 이름이 아닌 말
 
 
 def region_of(addr):
@@ -24,9 +25,10 @@ def region_of(addr):
     t = addr.split()
     if not t:
         return "모름"
-    if "특별자치" in t[0] or t[0] in ("세종", "세종시", "제주", "제주도", "강원", "강원도", "전북", "전라북도"):
+    if "특별자치" in t[0] or t[0] in ("세종", "세종시", "제주", "제주도", "제주시", "서귀포시", "강원", "강원도", "전북", "전라북도"):
         return "특별자치"
-    tail = next((x for x in t[1:] if re.fullmatch(r"[가-힣]+\d*(동|가|읍|면)", x)), None)
+    # '가'는 '충무로1가'처럼 숫자가 앞설 때만 지역 이름이다 ('상가', '길가'는 아니다)
+    tail = next((x for x in t[1:] if re.fullmatch(r"[가-힣]+\d*(동|읍|면)|[가-힣]+\d+가", x) and x not in NOT_TOWN), None)
     if tail is None:
         return "모름"
     town = "읍면" if tail[-1] in "읍면" else "동"
@@ -116,11 +118,12 @@ def route(f):
     return {"region": reg, "candidates": [{"agency": a, "basis": b} for a, b in c], "confidence": conf, "ask": ask, "emergency": hit}
 
 
-def _unanswered(f, r):
-    """주민이 아직 답하지 않았고, 답하면 결과가 달라질 수 있는 항목."""
+def unanswered(f, r):
+    """주민이 아직 답하지 않았고, 답하면 결과가 달라질 수 있는 항목. installer는 받는 입력이 없어 뺀다."""
+    # 특별자치시·도는 주소(region)나 도로 종류(road)를 더 알아도 결과가 같다
     return [a for a in r["ask"]
-            if a == "region" or (a != "installer" and f.get(a, "모름") == "모름"
-                                 and not (a == "road" and r["region"] == "특별자치"))]
+            if not (r["region"] == "특별자치" and a in ("region", "road"))
+            and (a == "region" or (a != "installer" and f.get(a, "모름") == "모름"))]
 
 
 def judge_reply(f, r, history=()):
@@ -153,7 +156,7 @@ def judge_reply(f, r, history=()):
         action, to = "서면접수", me
     elif top == me and after["confidence"] != "확인 필요":
         action, to = "재검토요청", me
-    elif after["confidence"] == "확인 필요" and _unanswered({**f, **r.get("claimed", {})}, after):
+    elif after["confidence"] == "확인 필요" and unanswered({**f, **r.get("claimed", {})}, after):
         action, to = "되묻기", None
     else:
         action, to = "이송요청", me

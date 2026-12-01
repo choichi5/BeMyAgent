@@ -1,6 +1,8 @@
 # src — 로컬에서 도는 스모크 구현
 
-Python 3.12 표준 라이브러리만 쓴다. 설치할 것과 비용이 없다. 판정 규칙은 [../reference/engine.py](../reference/engine.py)를 그대로 불러 쓴다.
+Python 3.12 표준 라이브러리만 쓴다. 설치할 것과 비용이 없다. 쓰는 법은 [../howtouse.md](../howtouse.md)다.
+
+판정 규칙의 본체는 [../reference/engine.py](../reference/engine.py)이고, `service.py`가 그 결과를 두 가지 바꾼다(묶음 이름이 답한 기관이면 재검토 요청, 모르는 기관 이름이면 확신 낮춤).
 
 | 파일 | 내용 |
 |---|---|
@@ -61,4 +63,6 @@ claude mcp add --transport http minwon http://127.0.0.1:8000/mcp
 - 외부 라이브러리: 없음.
 
 ## 컨테이너 (배포할 때만)
+외부에는 저장소 루트의 `render.yaml`로 Render 무료 웹 서비스에 올린다. 순서는 [사용법](../howtouse.md) 5절이다.
+
 `minwon-pingpong` 폴더에서 `docker build -f src/Dockerfile -t minwon .` 이다. 이 PC에는 Docker가 없어 [CI](../../.github/workflows/ci.yml)가 푸시할 때마다 빌드하고 실행해 점검한다(2026-12-01 통과).

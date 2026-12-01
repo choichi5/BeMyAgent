@@ -1,4 +1,9 @@
-"""도구 3개: 입력 검증 → 기관 이름 통일 → 참조 엔진 → 카드. 판정 규칙은 reference/engine.py만 가진다."""
+"""도구 3개: 입력 검증 → 기관 이름 통일 → 참조 엔진 → 결과 보정 → 카드.
+
+판정 규칙의 본체는 reference/engine.py다. 여기서도 결과를 두 가지 바꾼다(judge_reply 끝):
+묶음 이름(시장·군수·구청장)이 답한 기관이면 재검토 요청으로, 모르는 기관 이름이면 확신 한 단계 낮춤.
+그래서 판정을 옮길 때는 engine.py, service.py, render.py, basis.json을 함께 옮긴다.
+"""
 import json
 import pathlib
 import re
@@ -20,7 +25,6 @@ MAX_REPLY = 4000
 
 APT, PS, PTL = "공동주택 관리주체(관리사무소)", "경찰서장(위탁)", "시·도경찰청장(위임)"
 CANON = {MAYOR, GOV, MOLIT, METRO, LOCAL, APT, PS, PTL, "군수", "구청장"}
-RULES = json.loads((HERE / "basis.json").read_text(encoding="utf-8"))
 
 
 class ToolError(Exception):
@@ -29,25 +33,38 @@ class ToolError(Exception):
         self.code = code
 
 
-def agency(name, region):
+def _elsewhere(w, suffix, address):
+    """'서해시청'처럼 주소의 시·군·구와 다른 곳을 가리키는 이름인가."""
+    stem = re.sub(r"(특례)?(시청|시장|군청|군수|구청장|구청|시|군|구)$", "", w)
+    here = [x for x in address.split()[:3] if re.fullmatch(r"[가-힣]+" + suffix, x) and not x.endswith(("특별시", "광역시"))]
+    return stem not in ("", "우리", "해당", "관할", "담당") and bool(here) and stem + suffix not in here
+
+
+def agency(name, region, address=""):
     """회신에 적힌 이름 → (규칙 이름, 알아봤는가). design §2.1"""
     s = name.replace(" ", "")
     if s in CANON:
         return s, True
-    for words, canon in ((("국토교통부", "국토부", "국토관리"), MOLIT), (("관리사무", "관리주체", "관리실"), APT),
+    text = re.sub(r"[()]", " ", name)
+    s = text.replace(" ", "")
+    for words, canon in ((("국토교통부", "국토부", "국토관리사무", "국토관리청"), MOLIT), (("관리사무", "관리주체", "관리실"), APT),
                          (("경찰청",), PTL), (("경찰",), PS)):
-        if any(w in s for w in words):
+        # '시청 도로관리실', '공원관리사무소'는 아파트 관리사무소가 아니다
+        if any(w in s for w in words) and not (canon == APT and re.search(r"[시군구]청|도로|공원|하천", s)):
             return canon, True
-    for w in reversed(name.split()):  # 뒤에 오는 말이 더 좁은 기관이다
+    if re.search(r"(공단|공사)(\s|$)", text):
+        return name.strip(), False
+    for w in reversed(text.split()):  # 뒤에 오는 말이 더 좁은 기관이다
         stem = re.sub(r"(특별시|광역시|시)(청|장)?$", "", w)
-        if re.search(r"(특별시|광역시)(청|장)?$", w) or (stem != w and stem in METRO_SHORT):
+        gyeonggi_gwangju = stem == "광주" and region.startswith("시_")
+        if re.search(r"(특별시|광역시)(청|장)?$", w) or (stem != w and stem in METRO_SHORT and not gyeonggi_gwangju):
             return METRO, True
-        if re.search(r"구(청|청장)?$", w):
-            return "구청장", True
-        if re.search(r"군(청|수)?$", w):
-            return "군수", True
-        if re.search(r"시(청|장)?$", w):
-            return (METRO if region.startswith("특광역시") else MAYOR), True
+        for pattern, suffix, canon in ((r"구(청|청장)?$", "구", "구청장"), (r"군(청|수)?$", "군", "군수"),
+                                       (r"시(청|장)?$", "시", METRO if region.startswith("특광역시") else MAYOR)):
+            if re.search(pattern, w):
+                if canon != METRO and _elsewhere(w, suffix, address):
+                    return name.strip(), False
+                return canon, True
         if re.fullmatch(r".*(도청|도지사)|(경기|충청[남북]|전라남|경상[남북])도", w):
             return GOV, True
     return name.strip(), False
@@ -133,11 +150,11 @@ def judge_reply(args):
     region = engine.region_of(f["address"])
     d = _obj(args.get("reply"), "reply",
              ("reply_text", "quote", "from_agency", "disposition", "transferred", "named_agency", "channel", "claimed"))
-    me, known = agency(_str(d, "from_agency", 100), region)
+    me, known = agency(_str(d, "from_agency", 100), region, f["address"])
     named = _str(d, "named_agency", 100, "")
     reply = {"reply_text": _str(d, "reply_text", MAX_REPLY), "quote": _str(d, "quote", MAX_REPLY, ""),
              "from_agency": me, "disposition": _enum(d, "disposition", DISPOSITION),
-             "transferred": _bool(d, "transferred"), "named_agency": agency(named, region)[0] if named else None,
+             "transferred": _bool(d, "transferred"), "named_agency": agency(named, region, f["address"])[0] if named else None,
              "channel": _enum(d, "channel", CHANNEL), "claimed": _claimed(d.get("claimed") or {})}
     raw = args.get("history") or []
     if not isinstance(raw, list) or len(raw) > 20:
@@ -146,7 +163,7 @@ def judge_reply(args):
     for h in raw:
         # named_agency, channel, quote는 판정에 쓰지 않고 왕복 기록 표시에만 쓴다
         _obj(h, "history", ("from_agency", "disposition", "transferred", "named_agency", "channel", "quote"))
-        history.append({"from_agency": agency(_str(h, "from_agency", 100), region)[0],
+        history.append({"from_agency": agency(_str(h, "from_agency", 100), region, f["address"])[0],
                         "disposition": _enum(h, "disposition", DISPOSITION), "transferred": _bool(h, "transferred"),
                         "quote": _str(h, "quote", MAX_REPLY, "")})
 
@@ -159,7 +176,8 @@ def judge_reply(args):
             and me == render.local_agency(after["region"])):
         result["action"] = "재검토요청"
         result["basis"] = [c["basis"] for c in after["candidates"]]
-    if not known:  # 모르는 기관 이름이면 확신을 한 단계 낮춘다
+    # 모르는 기관 이름이면 확신을 한 단계 낮춘다. 후보와 글자가 같으면(표찰의 회사) 아는 이름이다
+    if not known and me != top:
         after["confidence"] = {"확정": "유력", "유력": "확인 필요"}.get(after["confidence"], after["confidence"])
     return _done(result, render.reply_card(f, reply, history, result, engine.key(result)))
 
@@ -169,6 +187,9 @@ def get_basis(args):
     ids = args.get("basis_ids")
     if not isinstance(ids, list) or not 0 < len(ids) <= 20 or not all(isinstance(i, str) for i in ids):
         raise ToolError("BAD_INPUT", "basis_ids: 1~20개의 근거 ID 목록이어야 합니다")
+    # 카드에는 ID가 없으므로 카드에 적힌 조문 이름('- 도로법 …호 (시행 …)')도 받는다
+    by_name = {name: i for i, name in engine.BASIS.items()}
+    ids = [by_name.get(re.sub(r"^-\s*|\s*\(시행.*\)$", "", i.strip()), i) for i in ids]
     unknown = [i for i in ids if i not in engine.BASIS]
     if unknown:
         raise ToolError("BAD_ENUM", f"basis_ids: 없는 ID {unknown}")

@@ -72,7 +72,11 @@ NAMES = {
              "경기남부경찰청": service.PTL, "국토교통부": MOLIT, "국토부": MOLIT, "의정부국토관리사무소": MOLIT,
              "원주지방국토관리청": MOLIT, "관리사무소": service.APT, "아파트 관리사무실": service.APT, "아파트 관리실": service.APT,
              "관리주체": service.APT, "한국전력공사": "한국전력공사", "도로관리사업소": "도로관리사업소",
-             "새솔동 행정복지센터": "새솔동 행정복지센터", "한빛시의회": "한빛시의회"},
+             "새솔동 행정복지센터": "새솔동 행정복지센터", "한빛시의회": "한빛시의회",
+             # 부서·공공기관 이름이 다른 기관으로 바뀌지 않는다
+             "한빛시청 국토관리과": MAYOR, "한빛시청 도로관리실": MAYOR, "한빛시청(도로과)": MAYOR, "시청 하수공사팀": MAYOR,
+             "한빛시 도로관리사무소": MAYOR, "경기도 도로관리사무소": GOV, "새솔1단지 관리실": service.APT,
+             "아파트(관리사무소)": service.APT, "한빛시 시설관리공단": "한빛시 시설관리공단"},
     "특광역시_동": {"시청": METRO, "서울특별시": METRO, "서울시청": METRO, "대구광역시 도로과": METRO, "인천광역시장": METRO,
                "구청": "구청장", "다온구청": "구청장", "서울특별시 다온구 청소행정과": "구청장"},
     "군": {"군청": "군수", "가람군": "군수", "가람군수": "군수", "가람군 환경과": "군수"},
@@ -82,6 +86,15 @@ for region, table in NAMES.items():
         got = service.agency(name, region)[0]
         check(got == want, f"이름 '{name}'({region}): {got} ≠ {want}")
 names = sum(map(len, NAMES.values()))
+# 주소와 맞춰 보는 경우: 경기도 광주시는 시장이고, 다른 시·군·구의 이름은 우리 지역 이름으로 바꾸지 않는다
+for name, region, address, want in [
+    ("광주시청", "시_동", "경기도 광주시 경안동 1", MAYOR), ("광주광역시청", "시_동", "경기도 광주시 경안동 1", METRO),
+    ("서해시청", "시_동", ADDRESS["시_동"], "서해시청"), ("바다군수", "군", ADDRESS["군"], "바다군수"),
+    ("한빛시청", "시_동", ADDRESS["시_동"], MAYOR), ("수원특례시청", "시_동", "경기도 수원시 장안동 1", MAYOR),
+    ("우리시청", "시_동", ADDRESS["시_동"], MAYOR), ("서해시청", "시_동", "", MAYOR),
+]:
+    got = service.agency(name, region, address)[0]
+    check(got == want, f"이름 '{name}'({address}): {got} ≠ {want}")
 
 # ── 4. 주소를 조금 다르게 적어도 같은 지역 ───────────
 for a in ("경기도 한빛시 새솔동, 12", "경기도 한빛시 새솔동12", "경기도 한빛시 새솔로 12 (새솔동)", "한빛시 새솔동 12번지"):
@@ -90,7 +103,15 @@ for a in ("경기도 한빛시 새솔동, 12", "경기도 한빛시 새솔동12"
 
 # ── 5. 모든 조합에서 카드가 만들어지고 초안 규칙이 맞는가 ──
 DRAFT = {"보완문", "조정요청", "서면접수", "재검토요청", "이송요청"}
-count = 0
+count, seen = 0, set()
+
+
+def sound(out):
+    """어떤 입력에서도 지켜야 할 것: 확인 필요면 재검토를 요청하지 않는다 (spec §5)."""
+    r = out["result"]
+    return r["action"] != "재검토요청" or r["after"]["confidence"] != N
+
+
 for fac, addr, place, road, disp, moved, ch, me in itertools.product(
         service.FACILITY, list(ADDRESS.values()) + ["세종특별자치시 한솔동", ""], service.PLACE, ("모름", "지방도", "시군구도"),
         service.DISPOSITION, (False, True), service.CHANNEL, ("시청", "도청", "구청")):
@@ -102,10 +123,28 @@ for fac, addr, place, road, disp, moved, ch, me in itertools.product(
         check(False, f"조합 오류 {out} {args}")
         break
     act, md = out["result"]["action"], out["display_markdown"]
-    bad = [w for w in ("None", "(가)", "(는)", "모름 (") if w in md]
-    if bad or out["key"] not in md or ("복사할 글" in md) != (act in DRAFT):
+    seen.add(act)
+    bad = [w for w in ("None", "(가)", "(는)", "모름 (", "확인 필요에 접수") if w in md]
+    if "L-23" not in str(out["result"]["basis"]) and fac not in ("보도도로", "가로등") and "우회국도" in md:
+        bad.append("도로가 아닌데 도로 문장")
+    if bad or not sound(out) or out["key"] not in md or ("복사할 글" in md) != (act in DRAFT):
         check(False, f"카드 {act} {bad} {args}")
         break
+
+# 왕복 기록·지목 기관·표찰 회사가 있어야 나오는 행동
+past = {"from_agency": "도청", "disposition": "소관아님", "transferred": True}
+for named, history, me, tag in itertools.product((None, "도청"), ([], [past], [past] * 3), ("시청", "누리통신", "다른통신"), ("누리통신", "")):
+    facts = dict(facility="전주통신주" if tag else "보도도로", address=ADDRESS["시_동"], place="도로", owner_tag=tag)
+    reply = dict(reply_text="회신 문장", quote="회신", from_agency=me, disposition="소관아님", transferred=False, channel="전자")
+    if named:
+        reply["named_agency"] = named
+    out = service.call("judge_reply", {"facts": facts, "reply": reply, "history": history})
+    count += 1
+    seen.add(out["result"]["action"])
+    check(sound(out), f"표찰·기록 조합 {facts} {reply}")
+    if tag and me == tag and not history and not named:
+        check(out["result"]["action"] == "재검토요청", f"표찰 회사의 회신: {out['result']['action']}")
+check(seen == set(service.render.TITLE) - {"긴급안내"}, f"나오지 않은 행동: {set(service.render.TITLE) - seen}")
 
 card = service.call("route_report", dict(facility="보도도로", address=ADDRESS["특광역시_동"], place="도로", road="지방도"))
 check(service.render.ASK["road"] not in card["display_markdown"], "말한 도로 종류를 다시 물음")
@@ -115,16 +154,18 @@ rnd = random.Random(0)
 JUNK = [None, True, 0, -1, 1.5, "", " ", "모름", "도로", "시청", "x" * 5000, "|<[`", "\n# 제목", [], ["a"], [{}], {}, {"road": []}]
 
 
-def fuzz(schema, depth=0):
-    if depth and rnd.random() < 0.25:
+def fuzz(schema, junk, depth=0):
+    """junk: 아무 값이나 섞는 비율. 0이면 필수 항목을 모두 채운 형식이 맞는 입력이다."""
+    if depth and rnd.random() < junk:
         return rnd.choice(JUNK)
     if schema.get("type") == "object":
-        d = {k: fuzz(v, depth + 1) for k, v in schema["properties"].items() if rnd.random() < 0.85}
-        if rnd.random() < 0.03:
+        need = schema.get("required", []) if not junk else []
+        d = {k: fuzz(v, junk, depth + 1) for k, v in schema["properties"].items() if k in need or rnd.random() < 0.85}
+        if junk and rnd.random() < 0.03:
             d["extra"] = 1
         return d
     if schema.get("type") == "array":
-        return [fuzz(schema.get("items", {"type": "string"}), depth + 1) for _ in range(rnd.randrange(4))]
+        return [fuzz(schema.get("items", {"type": "string"}), junk, depth + 1) for _ in range(rnd.randrange(4))]
     if "enum" in schema:
         return rnd.choice(schema["enum"])
     if schema.get("type") == "boolean":
@@ -132,16 +173,23 @@ def fuzz(schema, depth=0):
     return rnd.choice(["회신", "경기도 한빛시 새솔동 1", "시청", "L-TR", "무단 투기"])
 
 
-runs = 20000
+runs, judged = 20000, 0
 for i in range(runs):
     tool = rnd.choice(server.TOOLS)
-    args = fuzz(tool["inputSchema"]) if rnd.random() < 0.97 else rnd.choice(JUNK)
+    junk = rnd.choice((0, 0.25))
+    args = fuzz(tool["inputSchema"], junk) if rnd.random() < 0.97 else rnd.choice(JUNK)
+    if not junk and tool["name"] == "judge_reply" and isinstance(args, dict) and "reply" in args:
+        args["reply"]["quote"] = args["reply"]["reply_text"]
     try:
         reply = server.rpc({"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": tool["name"], "arguments": args}})
         json.dumps(reply)
     except Exception as e:
         check(False, f"예외 {type(e).__name__} {tool['name']} {str(args)[:300]}")
         break
+    if tool["name"] == "judge_reply" and not reply["result"]["isError"]:
+        judged += 1
+        check(sound(reply["result"]["structuredContent"]), f"무작위 판정 {args}")
+check(judged >= 1000, f"무작위 입력이 판정까지 간 것이 {judged}건뿐")
 for msg in (None, [], 1, {}, {"method": 1}, {"method": "tools/call", "id": 1, "params": {"name": []}},
             {"method": "tools/call", "id": 1}, {"method": "initialize", "id": 1, "params": []}):
     try:
@@ -155,7 +203,7 @@ check(init["result"]["protocolVersion"] == "2025-06-18" and "tools" in init["res
 check(server.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None, "initialized 알림")
 check(len(server.rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]) == 3, "tools/list")
 
-print(f"규칙표 {cells}칸 · 이름 {names}개 · 조합 {count}건 · 무작위 {runs}건")
+print(f"규칙표 {cells}칸 · 이름 {names}개 · 조합 {count}건 · 무작위 {runs}건(판정 {judged}건)")
 for p in problems:
     print("-", p)
 assert not problems, f"문제 {len(problems)}건"

@@ -92,6 +92,32 @@ for name, region, want in [
 trash = {"facts": dict(facility="방치폐기물", address=DONG, place="도로"), "reply": city(claimed={})}
 assert service.call("judge_reply", trash)["result"]["action"] == "재검토요청"
 
+# 지역 이름이 아닌 말을 동으로 읽지 않는다
+for address, want in [("경기도 한빛시 솔내로 12 상가", "모름"), ("경기도 한빛시 솔내로 길가", "모름"), ("경기도 한빛시 솔내로 3 나동", "모름"),
+                      ("서울특별시 중구 을지로3가 1", "특광역시_동"), ("서울특별시 중구 다동 1", "특광역시_동"), ("제주시 연동 1", "특별자치")]:
+    assert service.engine.region_of(address) == want, (address, service.engine.region_of(address))
+
+# 도로가 아닌 재검토 글에는 도로 예외를 묻지 않는다
+md = service.call("judge_reply", trash)["display_markdown"]
+assert "우회국도" not in md and "근거를 알려" in md and '"우리 시 소관이 아니므로"라고 하셨습니다' in md, md
+# 어디로 이송했는지 모르면 받은 기관에 묻게 한다
+md = service.call("judge_reply", {"facts": walk(DONG), "reply": city(named_agency=None, transferred=True)})["display_markdown"]
+assert "어느 기관으로 보냈는지" in md, md
+# 답할 칸이 없는 질문(설치자)은 묻지 않고 안내하며, 질문도 글도 없는 카드에는 할 일을 적는다
+md = service.call("route_report", dict(facility="가로등", address=DONG, place="도로"))["display_markdown"]
+assert service.render.INSTALLER_NOTE in md and "알려 주시면" not in md, md
+for facts in (walk("세종특별자치시 한솔동 1"), dict(facility="가로등", address=DONG, place="공공장소"),
+              dict(facility="신호표지", address="세종특별자치시 한솔동 1", place="도로")):
+    md = service.call("route_report", facts)["display_markdown"]
+    assert "동·읍·면" not in md and ("알려 주시면" in md or "확인하세요" in md or "물어보세요" in md), md
+sejong = {"facts": dict(facility="신호표지", address="세종특별자치시 한솔동 1", place="도로"), "reply": city(claimed={})}
+assert service.call("judge_reply", sejong)["result"]["action"] == "이송요청"
+# 카드에 적힌 조문 줄로 근거를 볼 수 있다
+card = service.call("route_report", walk(DONG))["display_markdown"]
+line = next(x for x in card.split("\n") if x.startswith("- 도로법"))
+assert service.call("get_basis", {"basis_ids": [line]})["result"][0]["id"] == "L-23-2-3"
+assert error("get_basis", {"basis_ids": [{"id": 1}]}) == "BAD_INPUT"
+
 # 개인정보 가림 (FR-11)
 pii = walk(DONG, text="담당자: 홍길동 010-1234-5678, 900101-1234567, 031) 123-4567 김철수 주무관")
 card = service.call("route_report", pii)["display_markdown"]

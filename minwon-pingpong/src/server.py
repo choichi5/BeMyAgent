@@ -50,7 +50,8 @@ FACTS = {"facility": _s("고장 난 시설", service.FACILITY),
          "owner_tag": _s("전주·통신주 표찰의 회사 이름. 모르면 모름"), "text": _s("주민이 말한 상황 그대로")}
 STEP = {"from_agency": _s("답한 기관 이름. 적힌 그대로"), "disposition": _s("처리 구분", service.DISPOSITION),
         "transferred": {"type": "boolean", "description": "이송했다고 했는가"},
-        "named_agency": _s("회신이 지목한 기관. 없으면 생략"), "channel": _s("받은 방법", service.CHANNEL)}
+        "named_agency": _s("회신이 지목한 기관. 없으면 생략"),
+        "channel": _s("받은 방법. 전화로 들었으면 전화, 우편·공문이면 서면, 그 밖이거나 말하지 않았으면 전자", service.CHANNEL)}
 REPLY = {**STEP, "reply_text": _s("회신 원문 그대로"), "quote": _s("판단 근거 문장. 원문에서 글자 그대로 복사"),
          "claimed": _schema({"road": FACTS["road"], "place": FACTS["place"], "owner_tag": FACTS["owner_tag"]}, [])}
 SHOW = " 결과의 display_markdown은 앞뒤에 말을 덧붙이지 말고 그대로 보여 준다."
@@ -63,8 +64,10 @@ TOOLS = [
                              "history": {"type": "array", "description": "이번 회신보다 앞선 왕복 기록",
                                          "items": _schema({**STEP, "quote": REPLY["quote"]}, ["from_agency", "disposition", "transferred"])}},
                             ["facts", "reply"])},
-    {"name": "get_basis", "description": "근거 ID의 법령 이름, 시행일, 원문 주소를 보여 준다.",
-     "inputSchema": _schema({"basis_ids": {"type": "array", "items": {"type": "string"}}}, ["basis_ids"])},
+    {"name": "get_basis", "description": "근거 조문의 이름, 시행일, 문구, 원문 주소를 보여 준다." + SHOW,
+     "inputSchema": _schema({"basis_ids": {"type": "array", "items": {"type": "string"},
+                                           "description": "카드에 적힌 조문 이름(예: 도로법 제23조제2항제3호) 또는 근거 ID"}},
+                            ["basis_ids"])},
 ]
 
 
@@ -130,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(PAGE)
         if self.path == "/healthz":
-            return self.send(200, {"ok": True, "rules": service.RULES["version"]})
+            return self.send(200, {"ok": True, "rules": service.engine.RULES})
         self.send(405 if self.path == "/mcp" else 404, {"error": "NOT_FOUND"})
 
     def do_POST(self):

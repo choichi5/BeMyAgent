@@ -13,7 +13,10 @@ REGION = {"시_동": "시의 동 지역", "시_읍면": "시의 읍·면 지역"
           "특광역시_읍면": "특별·광역시의 읍·면 지역", "특별자치": "특별자치시·도", "모름": "지역 유형을 알 수 없는 곳"}
 ASK = {"region": "주소의 동·읍·면을 알려 주세요.", "road": "도로 종류(국도, 지방도, 시·군·구도)를 아시나요? 모르면 '모름'이라고 해 주세요.",
        "place": "고장 난 자리가 도로, 아파트 단지 안, 개인 땅, 공공장소 중 어디인가요?",
-       "installer": "이 시설을 누가 설치했는지 아시나요? (표찰, 관리번호)", "owner_tag": "전주·통신주 표찰에 적힌 회사 이름을 알려 주세요."}
+       "owner_tag": "전주·통신주 표찰에 적힌 회사 이름을 알려 주세요."}
+# 설치자는 받는 입력이 없으므로 묻지 않고 확인하라고 안내한다
+INSTALLER_NOTE = "누가 설치한 시설인지에 따라 달라질 수 있습니다. 표찰이나 관리번호로 설치 기관을 확인하세요."
+NO_AGENCY_NOTE = "지금 정보로는 한 기관을 정할 수 없습니다. 표찰·관리번호를 확인하거나 가까운 행정기관에 소관 기관을 물어보세요."
 TITLE = {"긴급안내": "긴급 안내", "기다림": "기다림", "보완문": "보완문 보내기", "되묻기": "확인이 필요합니다", "조정요청": "조정 요청",
          "이송확인": "이송 확인", "서면접수": "서면으로 접수", "재검토요청": "재검토 요청", "이송요청": "이송 요청"}
 EMERGENCY_NOTE = "**지금 119(화재·구조) 또는 112(경찰)에 먼저 신고하세요.** 위험한 곳에 가까이 가지 마세요. 민원 글은 만들지 않았습니다."
@@ -38,6 +41,11 @@ def mask(s):
 def clean(s):
     """사용자 입력이 카드 구조(줄, 표, 링크)를 바꾸지 못하게 한다."""
     return re.sub(r"[<>\[\]`|]", " ", " ".join(str(s).split()))
+
+
+def quoted(s, with_final, without):
+    """따옴표로 묶은 말 뒤에 받침에 맞는 조사를 붙인다."""
+    return f'"{s}"{josa(s, with_final, without)[len(s):]}'
 
 
 def local_agency(region):
@@ -99,6 +107,10 @@ def _card(title, to, conf, why, ids, draft=None, caveats=(), extra=(), key=""):
     return "\n".join(out + ["", f"`기준표 {RULES} · 재현키 {key}`"])
 
 
+def _on_road(f):
+    return f["facility"] in ("보도도로", "가로등") and f["place"] == "도로"
+
+
 def route_card(f, r, key):
     addr, conf = f["address"], r["confidence"]
     if conf == "긴급":
@@ -109,7 +121,7 @@ def route_card(f, r, key):
            f"기준표로는 {josa(_names(cands, addr), '이', '가')} 관리 기관 후보입니다." if cands else "아직 관리 기관 후보를 정할 수 없습니다."]
     if r["region"] == "시_동" and f["road"] == "모름" and f["place"] == "도로" and f["facility"] in ("보도도로", "가로등"):
         why.append("시의 동 지역은 국도·지방도·시도 어느 쪽이어도 대개 시장이 관리합니다.")
-    asks = [ASK[a] for a in r["ask"] if f.get(a, "모름") == "모름"]  # 이미 말한 값은 다시 묻지 않는다
+    asks = [ASK[a] for a in engine.unanswered(f, r)]  # 이미 말했거나 답해도 같은 값은 묻지 않는다
     extra = ["", "**알려 주시면 더 정확해집니다**", *(f"- {a}" for a in asks)] if asks else []
     draft = None
     if cands and conf != "확인 필요":
@@ -118,7 +130,11 @@ def route_card(f, r, key):
                  f"상황: {clean(f['text']) or '(상황을 적어 주세요)'}\n"
                  f"{BASIS[ids[0]]} 등에 따라 {josa(to, '이', '가')} 관리 기관 후보로 보입니다. 현장 확인과 조치를 부탁드립니다.\n"
                  "소관이 아니면 소관 기관으로 이송하고 알려 주시기 바랍니다.")
-    caveats = [ROAD_CAVEAT] if f["place"] == "도로" and f["facility"] in ("보도도로", "가로등") else []
+    caveats = [ROAD_CAVEAT] if _on_road(f) else []
+    if "installer" in r["ask"]:
+        caveats.append(INSTALLER_NOTE)
+    elif not draft and not asks:  # 질문도 글도 없는 막다른 카드를 만들지 않는다
+        why.append(NO_AGENCY_NOTE)
     return _card("신고할 곳" if draft else "확인이 필요합니다", _names(cands[:1], addr) if draft else "아직 미정",
                  conf, why, ids, draft, caveats, extra, key)
 
@@ -141,18 +157,20 @@ def reply_card(f, reply, history, r, key):
         "보완문": [f"{josa(me, '이', '가')} 자료를 더 요청했습니다.", "요청한 내용을 채워 같은 기관에 보냅니다."],
         "되묻기": ["회신만으로는 소관 여부를 알 수 없습니다.", "소관이 아니라는 뜻인지, 처리하겠다는 뜻인지 확인해 주세요."],
         "조정요청": ["지목된 기관도 소관이 아니라고 했거나 이송이 반복됐습니다.", "어느 기관 책임인지 단정하지 않고 조정을 요청합니다."],
-        "이송확인": [f"{josa(me, '이', '가')} 이송했다고 답했습니다.", f"새로 쓰지 말고 {to}에 접수됐는지 확인하세요."],
+        "이송확인": [f"{josa(me, '이', '가')} 이송했다고 답했습니다.",
+                 f"새로 쓰지 말고 {to}에 접수됐는지 확인하세요." if r["send_to"] else f"새로 쓰지 말고 {me}에 어느 기관으로 보냈는지 확인하세요."],
         "서면접수": ["전화로 들은 답은 기록이 남지 않습니다.", "같은 내용을 서면(국민신문고 등)으로 접수하세요."],
         "재검토요청": [f"기준표로는 {josa(cand_names, '이', '가')} 관리 기관 후보입니다.", "회신 설명과 맞춰 다시 검토해 달라고 요청합니다."],
         "이송요청": [f"기준표로는 {josa(cand_names, '이', '가')} 관리 기관 후보입니다.",
                  f"새 기관에 다시 쓰지 말고, 받은 {me}에 이송을 요청하세요."],
     }[act]
+    known = {**f, **reply["claimed"]}
+    road = _on_road(known)
     asks = []
     if act == "되묻기" and reply["disposition"] == "소관아님":  # 소관 아님은 분명하나 맞는 말인지 가릴 값이 모자란다
         why = ["회신 설명이 맞는지 아직 확인할 수 없습니다.", f"지금은 {cand_names} 가운데 어디인지 갈립니다."
                if len(cands) > 1 else "결과를 가르는 정보가 더 필요합니다."]
-        known = {**f, **reply["claimed"]}
-        asks = [ASK[a] for a in engine._unanswered(known, after)]
+        asks = [ASK[a] for a in engine.unanswered(known, after)]
 
     draft, caveats = None, []
     if act == "이송요청":
@@ -162,15 +180,17 @@ def reply_card(f, reply, history, r, key):
                  "민원 처리에 관한 법률 제16조제1항과 같은 법 시행령 제13조에 따라 소관 기관으로 이송하고 이송 사실을 알려 주시기 바랍니다.")
         caveats.append("같은 내용의 글을 되풀이해 내면 정당한 사유가 없을 때 종결될 수 있습니다 (민원 처리에 관한 법률 제23조).")
     elif act == "재검토요청":
-        draft = (f"회신에서 \"{quote}\"라고 하셨습니다.\n해당 위치는 {where}이며, {own_law}에 따르면 귀 기관({me})이 관리 기관 후보로 보입니다.\n"
-                 "이 구간이 우회국도·지정국도·국가지원지방도 등 예외에 해당하는지, 해당한다면 근거를 알려 주시고, "
-                 "아니라면 다시 검토해 주시기 바랍니다.")
+        again = ("이 구간이 우회국도·지정국도·국가지원지방도 등 예외에 해당하는지, 해당한다면 근거를 알려 주시고, "
+                 "아니라면 다시 검토해 주시기 바랍니다." if road else
+                 "다시 검토해 주시고, 소관이 아니라고 보신다면 그 근거를 알려 주시기 바랍니다.")
+        draft = (f"회신에서 {quoted(quote, '이라고', '라고')} 하셨습니다.\n"
+                 f"해당 위치는 {where}이며, {own_law}에 따르면 귀 기관({me})이 관리 기관 후보로 보입니다.\n{again}")
     elif act == "조정요청":
         said = []
         for s in steps:
             if s["disposition"] == "소관아님":
                 q = clean(s.get("quote") or "")
-                answer = f"\"{q}\"{josa(q, '이라고', '라고')[len(q):]}" if q else "소관이 아니라고"
+                answer = quoted(q, "이라고", "라고") if q else "소관이 아니라고"
                 said.append(f"{josa(name_of(s['from_agency'], addr), '은', '는')} {answer} 답했습니다.")
         draft = (f"위치: {where}, 시설: {FACILITY[f['facility']]}\n같은 시설을 두고 받은 답변입니다.\n" + "\n".join(said) +
                  f"\n관련 조문: {', '.join(BASIS[i] for i in _laws(ids))}\n"
@@ -178,10 +198,10 @@ def reply_card(f, reply, history, r, key):
     elif act == "보완문":
         draft = (f"{me}의 보완 요청(\"{quote}\")에 답합니다.\n위치: {where}\n보완 내용: (사진, 정확한 위치, 발생 시점을 적어 주세요)")
     elif act == "서면접수":
-        draft = (f"{me}에 전화로 문의해 \"{quote}\"라는 답을 들었습니다.\n위치: {where}\n"
+        draft = (f"{me}에 전화로 문의해 {quoted(quote, '이라는', '라는')} 답을 들었습니다.\n위치: {where}\n"
                  f"상황: {clean(f['text']) or '(상황을 적어 주세요)'}\n서면으로 접수하니 처리하거나 소관 기관으로 이송하고 서면으로 알려 주시기 바랍니다.")
 
-    if f["facility"] in ("보도도로", "가로등") and act in ("이송요청", "재검토요청"):
+    if road and act in ("이송요청", "재검토요청"):
         caveats.insert(0, ROAD_CAVEAT)
     rows = [f"| {n} | {name_of(s['from_agency'], addr)} | {s['disposition']} | {'함' if s['transferred'] else '안 함'} | "
             f"{clean(s.get('quote') or '') or '-'} |" for n, s in enumerate(steps, 1)]
