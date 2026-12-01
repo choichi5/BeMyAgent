@@ -200,7 +200,7 @@ Render 무료 웹 서비스를 쓴다. 가입과 배포는 사람이 직접 한�
 | 항목 | 값 |
 |---|---|
 | Language | `Docker` |
-| Branch | `smoke-impl` (합쳤으면 `main`) |
+| Branch | `main` |
 | Root Directory | `minwon-pingpong` |
 | Dockerfile Path | `./src/Dockerfile` |
 | 요금제 | **Free** (기본 선택이 유료일 수 있으니 확인) |

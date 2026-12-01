@@ -3,6 +3,7 @@
 | 파일 | 내용 |
 |---|---|
 | [HANDOFF.md](HANDOFF.md) | 처음 보는 AI·팀원용 인수인계 (먼저 읽기) |
+| [../understand.md](../understand.md) | 코드 읽는 법 (처음 보는 사람용) |
 | [howtouse.md](howtouse.md) | 사용법: 켜기, 웹 화면, MCP, REST, 무료 배포, 문제 해결 |
 | [제안서.md](제안서.md) | 공식 양식과 같은 칸의 기획서 원본 |
 | [pdf/](pdf/) | 제출용 PDF |
