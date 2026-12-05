@@ -42,11 +42,13 @@ Invoke-RestMethod http://127.0.0.1:8000/mcp -Method Post -ContentType 'applicati
 
 | 항목 | 상태 |
 |---|---|
-| 실제 Docker 빌드·실행 | 미실시. 이 PC에 Docker CLI 없음 |
+| 실제 Docker 빌드·실행 | GitHub CI의 `cadc4a8`에서 통과. 이 PC에는 Docker CLI가 없어 CI에서 실행. [검사 기록](https://github.com/choichi5/BeMyAgent/actions/runs/47459535819) |
 | 같은 파일 묶음의 로컬 실행 | 2026-12-05 통과. Dockerfile의 COPY 목록을 임시 폴더에 복사하고 `python -I -S -B`로 외부 패키지 경로를 끔. `anthropic` 없음 확인 |
 | HTTP·MCP | 상태 `chat: false`, 초기화, 도구 목록 3개, 조문 조회, 화면 9개 경로 통과 |
 | 네 시나리오 | REST·MCP 재현키 모두 일치. MCP 카드 원문과 REST 카드 일치 |
 | 외부 LLM 차단 | `/api/chat`은 `404 LLM_OFF`. SDK 로드·외부 LLM 호출 없음 |
 | 빌더 배포·연결·모델 실행 | 미실시. 로컬 실행은 빌더 실행 성공의 증거가 아님 |
+
+빌더 생성 폼에는 Git URL `https://github.com/choichi5/BeMyAgent.git`, ref `codex/builder-ready`, Dockerfile `Dockerfile.mcp`, 포트 `8000`을 입력했다. PAT·시크릿은 비웠다. 생성이 배포·비용으로 이어질 가능성 때문에 자동 승인 검토가 생성 클릭을 차단했다. 폼은 사람이 검토하고 이어서 조작한다. 확인한 판정 서버 소스는 `bdd3987`, CI 수정까지 포함한 검증 커밋은 `cadc4a8`이다. 이 준비 브랜치에는 기존 로컬 화면·영상 수정본을 포함하지 않았다.
 
 배포 후에는 공개 HTTPS에서 초기화·세 도구·네 시나리오를 다시 확인한다. 가입·배포·제출은 사람이 한다.
