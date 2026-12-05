@@ -10,8 +10,10 @@
 | 도구 주소 | 배포 주소 뒤 `/mcp`, Streamable HTTP |
 | 상태 주소 | 배포 주소 뒤 `/healthz` |
 | 말로 입력 | `LLM_CHAT=0`. 외부 LLM SDK·API 키 불필요 |
-| 배포 버전 | 검토한 파일을 포함해 공개된 Git 커밋으로 고정. 로컬 수정본은 배포 버전이 아님 |
-| 사람 확인 | 빌드 기준 폴더·파일 지정, 비용·크레딧 조건, 검수 경로를 확인한 뒤 배포 |
+| Git 소스 | 공개 저장소 `choichi5/BeMyAgent`, `feat/builder-ready` |
+| 검수 버전 | `0.1.0`, 고정 커밋 `99c041a304942d40da829b3a81c695670a44fd63` |
+| 현재 상태 | MCP 리소스 생성·릴리즈 검수 접수 완료. 운영자 검수 중이며 운영 배포는 아직 |
+| 사람 확인 | 검수 승인 뒤 시간당 요금·크레딧 적용·소진 정책 확인. 개인 비용이 생기지 않는 조건에서 배포 |
 
 [`Dockerfile.mcp`](../../Dockerfile.mcp)는 서버·판정·카드·근거·프롬프트·기존 화면만 복사한다. `agent.py`는 서버가 읽으므로 포함하지만, SDK는 말로 입력을 호출할 때만 가져온다. 기존 Render용 [`src/Dockerfile`](../src/Dockerfile)은 그대로 둔다.
 
@@ -43,14 +45,30 @@ Invoke-RestMethod http://127.0.0.1:8000/mcp -Method Post -ContentType 'applicati
 | 항목 | 상태 |
 |---|---|
 | 실제 Docker 빌드·실행 | GitHub CI의 `cadc4a8`에서 통과. 이 PC에는 Docker CLI가 없어 CI에서 실행. [검사 기록](https://github.com/choichi5/BeMyAgent/actions/runs/47459535819) |
+| 릴리즈 커밋 CI | `99c041a`의 전체 검사·MCP 컨테이너 CI 모두 통과 재확인 |
 | 같은 파일 묶음의 로컬 실행 | 2026-12-05 통과. Dockerfile의 COPY 목록을 임시 폴더에 복사하고 `python -I -S -B`로 외부 패키지 경로를 끔. `anthropic` 없음 확인 |
 | HTTP·MCP | 상태 `chat: false`, 초기화, 도구 목록 3개, 조문 조회, 화면 9개 경로 통과 |
 | 네 시나리오 | REST·MCP 재현키 모두 일치. MCP 카드 원문과 REST 카드 일치 |
 | 외부 LLM 차단 | `/api/chat`은 `404 LLM_OFF`. SDK 로드·외부 LLM 호출 없음 |
-| 빌더 배포·연결·모델 실행 | 미실시. 로컬 실행은 빌더 실행 성공의 증거가 아님 |
+| 빌더 리소스·릴리즈 | 사용자 직접 진행 뒤 `0.1.0` 검수 접수 확인. 생성일 `2026-12-05 10:33:25`(KST), 상태 ‘검수중’ |
+| 빌더 취약점 검사 | `2026-12-05 10:34:04`(KST), ‘통과 Critical 0건 · High 54건’. Critical 0 기준 통과이며 운영자 승인과 별개 |
+| 빌더 운영 상태 | 배포하기 비활성, 처음 운영 `-`, 제공 도구 없음. Agent의 배포된 MCP 목록에도 없음 |
+| 빌더 배포·연결·모델 실행 | 미실시. 검수 접수와 로컬 검사는 운영 실행 성공의 증거가 아님 |
 
-빌더 생성 폼에는 Git URL `https://github.com/choichi5/BeMyAgent.git`, ref `codex/builder-ready`, Dockerfile `Dockerfile.mcp`, 포트 `8000`을 입력했다. PAT·시크릿은 비웠다. 생성이 배포·비용으로 이어질 가능성 때문에 자동 승인 검토가 생성 클릭을 차단했다. 폼은 사람이 검토하고 이어서 조작한다. 확인한 판정 서버 소스는 `bdd3987`, CI 수정까지 포함한 검증 커밋은 `cadc4a8`이다. 이 준비 브랜치에는 기존 로컬 화면·영상 수정본을 포함하지 않았다.
+## 빌더 진행 이력과 다음 단계
 
-2026-12-05 사용자 요청으로 GitHub와 로컬 브랜치를 `feat/builder-ready`로 바꿨다. 생성할 때 폼의 **브랜치/ref를 `feat/builder-ready`로 수정**한다. 사진은 변경 전 기록이므로 원본을 보존한다.
+| 단계 | 확인한 것 |
+|---|---|
+| 초기 준비 | Git URL `https://github.com/choichi5/BeMyAgent.git`, 당시 ref `codex/builder-ready`, `Dockerfile.mcp`, 포트 8000 입력. PAT·시크릿 없음. 자동 승인 검토가 생성 클릭을 차단해 사람에게 인계 |
+| 검사 이력 | 판정 서버 소스 `bdd3987`, CI 검증 커밋 `cadc4a8`. 기존 로컬 화면·영상 수정본은 이 준비 브랜치에 포함하지 않음 |
+| 브랜치 변경 | 12/5 사용자 요청으로 `feat/builder-ready`로 변경. 이전 이름이 보이는 사진은 당시 기록으로 보존 |
+| MCP 생성 | 사용자가 ‘민원 핑퐁 판정 도구’(`minwon-rules`) 생성. 현재 ref·Dockerfile·포트 확인. 코드 판정과 다음 행동, 필요할 때 이송·재검토·조정 요청을 설명에 반영 |
+| 릴리즈 준비 | `0.1.0`, 1 vCPU·2 GB·컨테이너 1개. 자동 승인 검토가 릴리즈 생성 클릭을 거절한 뒤 사용자가 직접 진행 |
+| 검수 접수 | 현재 ‘검수중’. Streamable HTTP·`/mcp`·포트 8000 확인. [사진 7](evidence/2026-12-05/07-mcp-review-pending.jpg) |
+| 취약점 후속 확인 | High 54건의 패키지 버전·수정 가능 여부 확인 필요. [사진 8](evidence/2026-12-05/08-mcp-security-scan.jpg). 검사 통과 뒤에도 릴리즈는 검수 중이며 배포하기는 비활성 |
+| 다음 | 추가 생성 없이 운영자 검수 결과 대기. 승인 뒤 배포 버튼 활성화·비용 조건을 확인하고 사람이 배포 |
+| 비용 미확인 | 배포 후 시간 기준 자원 사용료 안내는 확인. 구체 시간당 요금·크레딧 적용·소진 정책은 아직 확인 전 |
 
-배포 후에는 공개 HTTPS에서 초기화·세 도구·네 시나리오를 다시 확인한다. 가입·배포·제출은 사람이 한다.
+배포 후에는 Agent에 세 도구를 연결하고 공개 HTTPS에서 초기화·도구 목록·네 시나리오를 확인한다. 빌더의 실제 모델 실행과 카드 원문 대조는 그다음이다. 가입·배포·제출은 사람이 한다.
+
+High 항목은 실제 이미지의 패키지 버전과 취약 기능 사용 여부를 대조해 조치한다. 확인 자료: Debian의 [ncurses](https://security-tracker.debian.org/tracker/CVE-2025-69720), [OpenSSL](https://security-tracker.debian.org/tracker/CVE-2026-107494), [SQLite](https://security-tracker.debian.org/tracker/CVE-2026-119373) 기록. 화면에는 설치 버전·수정 버전이 없어 전체 영향과 해결 여부를 단정하지 않는다. 현재 검수 릴리즈의 코드·베이스 이미지는 바꾸지 않았다.
