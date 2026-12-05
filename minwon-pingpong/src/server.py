@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 import agent
 import service
 
-# shortcut: MCP는 상태 없는 JSON 응답만 구현(SSE·세션 없음). 빌더가 연결에 실패하면 FastMCP로 바꾼다
+# MCP는 세션 없이 HTTP POST마다 JSON 응답 하나를 보낸다.
 PROTOCOL = "2025-06-18"
 MAX_BODY = 256 * 1024
 # shortcut: 메모리에 접속 주소별로 센다. 프록시 뒤에 배포하면 모두 한 주소가 되므로 그때 한도나 기준을 바꾼다
@@ -109,8 +109,12 @@ def rpc(msg):
     method, params = msg["method"], msg.get("params") if isinstance(msg.get("params"), dict) else {}
     reply = {"jsonrpc": "2.0", "id": msg["id"]}
     if method == "initialize":
-        reply["result"] = {"protocolVersion": params.get("protocolVersion") or PROTOCOL, "capabilities": {"tools": {}},
-                           "serverInfo": {"name": "minwon-pingpong", "version": "0.1.0"}}
+        version = params.get("protocolVersion")
+        if not isinstance(version, str) or not version.strip():
+            reply["error"] = {"code": -32602, "message": "protocolVersion must be a non-empty string"}
+        else:
+            reply["result"] = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
+                               "serverInfo": {"name": "minwon-pingpong", "version": "0.1.0"}}
     elif method == "ping":
         reply["result"] = {}
     elif method == "tools/list":
@@ -184,6 +188,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(400, {"error": "BAD_INPUT", "message": "JSON이 아닙니다"})
         try:
             if self.path == "/mcp":
+                version = self.headers.get("MCP-Protocol-Version")
+                if version is not None and version != PROTOCOL:
+                    return self.send(400, {"error": "UNSUPPORTED_PROTOCOL_VERSION", "supported": PROTOCOL})
                 out = rpc(body)
                 return self.send(202) if out is None else self.send(200, out)
             if self.path == "/api/chat":

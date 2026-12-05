@@ -92,6 +92,11 @@ for name, region, address, want in [
     ("서해시청", "시_동", ADDRESS["시_동"], "서해시청"), ("바다군수", "군", ADDRESS["군"], "바다군수"),
     ("한빛시청", "시_동", ADDRESS["시_동"], MAYOR), ("수원특례시청", "시_동", "경기도 수원시 장안동 1", MAYOR),
     ("우리시청", "시_동", ADDRESS["시_동"], MAYOR), ("서해시청", "시_동", "", MAYOR),
+    ("충청남도청", "시_읍면", ADDRESS["시_읍면"], "충청남도청"),
+    ("경기도청", "군", "충남 가람군 나루읍", "경기도청"),
+    ("충남도청", "군", ADDRESS["군"], GOV), ("도청", "군", ADDRESS["군"], GOV),
+    ("전북특별자치도청", "군", "전라북도 가람군 나루읍", GOV),
+    ("충청남도 도청", "시_읍면", ADDRESS["시_읍면"], "충청남도 도청"),
 ]:
     got = service.agency(name, region, address)[0]
     check(got == want, f"이름 '{name}'({address}): {got} ≠ {want}")
@@ -200,6 +205,12 @@ for msg in (None, [], 1, {}, {"method": 1}, {"method": "tools/call", "id": 1, "p
 # ── 7. MCP 연결 순서 ──────────────────────────────
 init = server.rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})
 check(init["result"]["protocolVersion"] == "2025-06-18" and "tools" in init["result"]["capabilities"], "initialize")
+for version in ("2099-01-01", 123, None, "", []):
+    out = server.rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": version}})
+    if version == "2099-01-01":
+        check(out.get("result", {}).get("protocolVersion") == server.PROTOCOL, "지원하는 MCP 버전 제안")
+    else:
+        check(out.get("error", {}).get("code") == -32602, f"잘못된 protocolVersion 거부: {version!r}")
 check(server.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None, "initialized 알림")
 check(len(server.rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]) == 3, "tools/list")
 

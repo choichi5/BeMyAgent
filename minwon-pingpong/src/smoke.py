@@ -49,6 +49,14 @@ CASES = [
     ("route_report", walk(DONG, text="보도가 무너져서 구멍이 났어요"), "6c0ad222", ["119", "112"]),
 ]
 assert http("/healthz")[1]["ok"]
+headers = {"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": server.PROTOCOL}
+init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "params": {"protocolVersion": "2099-01-01", "capabilities": {}, "clientInfo": {"name": "smoke", "version": "1"}}}
+assert http("/mcp", init)[1]["result"]["protocolVersion"] == server.PROTOCOL
+assert http("/mcp", {"jsonrpc": "2.0", "method": "notifications/initialized"}, headers) == (202, None)
+listing = {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+assert len(http("/mcp", listing, headers)[1]["result"]["tools"]) == 3
+assert http("/mcp", listing, {**headers, "MCP-Protocol-Version": "2099-01-01"})[0] == 400
 for tool, args, key, words in CASES:
     status, out = http("/api/" + tool, args)
     assert status == 200 and out["key"] == key, (tool, key, status, out)
@@ -70,6 +78,9 @@ assert error("judge_reply", {"facts": walk(DONG), "reply": city(), "history": [1
 assert error("route_report", {"facility": "다리"}) == "BAD_ENUM"
 assert error("route_report", []) == "BAD_INPUT"
 assert error("get_basis", {"basis_ids": ["x"]}) == "BAD_ENUM"
+other = http("/api/judge_reply", {"facts": walk(MYEON), "reply": city(from_agency="충청남도청")})[1]
+assert (other["result"]["action"], other["result"]["send_to"]) == ("이송요청", "충청남도청")
+assert "**보낼 곳:** 충청남도청" in other["display_markdown"] and "| 1 | 충청남도청 |" in other["display_markdown"]
 assert http("/api/route_report", walk(DONG), {"Origin": "https://example.com"})[0] == 403
 assert http("/api/route_report", {"text": "가" * 100000})[0] == 413
 
