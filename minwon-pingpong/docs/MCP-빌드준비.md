@@ -51,4 +51,6 @@ Invoke-RestMethod http://127.0.0.1:8000/mcp -Method Post -ContentType 'applicati
 
 빌더 생성 폼에는 Git URL `https://github.com/choichi5/BeMyAgent.git`, ref `codex/builder-ready`, Dockerfile `Dockerfile.mcp`, 포트 `8000`을 입력했다. PAT·시크릿은 비웠다. 생성이 배포·비용으로 이어질 가능성 때문에 자동 승인 검토가 생성 클릭을 차단했다. 폼은 사람이 검토하고 이어서 조작한다. 확인한 판정 서버 소스는 `bdd3987`, CI 수정까지 포함한 검증 커밋은 `cadc4a8`이다. 이 준비 브랜치에는 기존 로컬 화면·영상 수정본을 포함하지 않았다.
 
+2026-12-05 사용자 요청으로 GitHub와 로컬 브랜치를 `feat/builder-ready`로 바꿨다. 생성할 때 폼의 **브랜치/ref를 `feat/builder-ready`로 수정**한다. 사진은 변경 전 기록이므로 원본을 보존한다.
+
 배포 후에는 공개 HTTPS에서 초기화·세 도구·네 시나리오를 다시 확인한다. 가입·배포·제출은 사람이 한다.
