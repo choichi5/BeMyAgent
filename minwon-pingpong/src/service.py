@@ -25,6 +25,10 @@ MAX_REPLY = 4000
 
 APT, PS, PTL = "공동주택 관리주체(관리사무소)", "경찰서장(위탁)", "시·도경찰청장(위임)"
 CANON = {MAYOR, GOV, MOLIT, METRO, LOCAL, APT, PS, PTL, "군수", "구청장"}
+PROVINCE = {"경기": "경기", "강원": "강원", "제주": "제주",
+            "충청북": "충북", "충북": "충북", "충청남": "충남", "충남": "충남",
+            "전라북": "전북", "전북": "전북", "전라남": "전남", "전남": "전남",
+            "경상북": "경북", "경북": "경북", "경상남": "경남", "경남": "경남"}
 
 
 class ToolError(Exception):
@@ -38,6 +42,10 @@ def _elsewhere(w, suffix, address):
     stem = re.sub(r"(특례)?(시청|시장|군청|군수|구청장|구청|시|군|구)$", "", w)
     here = [x for x in address.split()[:3] if re.fullmatch(r"[가-힣]+" + suffix, x) and not x.endswith(("특별시", "광역시"))]
     return stem not in ("", "우리", "해당", "관할", "담당") and bool(here) and stem + suffix not in here
+
+
+def _province(word):
+    return PROVINCE.get(re.sub(r"(특별자치)?도(청|지사)?$", "", word))
 
 
 def agency(name, region, address=""):
@@ -65,7 +73,11 @@ def agency(name, region, address=""):
                 if canon != METRO and _elsewhere(w, suffix, address):
                     return name.strip(), False
                 return canon, True
-        if re.fullmatch(r".*(도청|도지사)|(경기|충청[남북]|전라남|경상[남북])도", w):
+        if w.endswith(("도청", "도지사")) or (w.endswith("도") and _province(w)):
+            named = next((p for token in text.split() if (p := _province(token))), None)
+            here = next((p for token in address.split() if (p := _province(token))), None)
+            if named and here and named != here:
+                return name.strip(), False
             return GOV, True
     return name.strip(), False
 
