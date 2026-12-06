@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ko">
+ <head>
+  <script type="text/javascript">
+    $(document).ready(function () {
+        fn_law();
+    });
+</script> 
+ </head>
+ <body>
+  <input type="hidden" id="lsNm" name="lsNm" value="도시숲 등의 조성 및 관리에 관한 법률 시행령" /> 
+  <input type="hidden" id="lsId" name="lsId" value="014093" /> 
+  <input type="hidden" id="lsiSeq" name="lsiSeq" value="289429" /> 
+  <input type="hidden" id="ancYd" name="ancYd" value="20260908" /> 
+  <input type="hidden" id="efYd" name="efYd" value="20260911" /> 
+  <input type="hidden" id="ancNo" name="ancNo" value="36653" /> 
+  <input type="hidden" id="lsBdyChrCls" name="lsBdyChrCls" value="010202" /> 
+  <input type="hidden" id="lumIsConOrdin" value="" /> 
+  <input type="hidden" id="nwYnValue" value="Y" /> 
+  <input type="hidden" id="hstLnkDpYn" value="0" /> 
+  <script type="text/javascript">
+$(document).ready(function(){
+	fn_law(); // 구 이미지 치환
+
+	var isEtc = $("#viewWrap").hasClass("casePop");
+
+	// 조 트리 1depth 호출
+	//법령비교 아니고 본문 외 조회가 아닐때
+	if($("#asideLawNm").length > 0 && !isEtc){
+		if(isEng !== "Y"){
+			fSelectJoListAncInfoPTree('liBgcolorSpanJo','999','Y','289429','20260911','','','','');
+		}else{
+			fSelectJoList('liBgcolorSpanJo', '1', 'Y', '289429');
+		}
+	}
+
+});
+
+function fileLayer(temp){
+	var tempStr = $("#hwptext"+temp).attr("value");
+	if(tempStr.length > 32){
+ 		$("#hwptext"+temp).css("width", "80%").css("text-overflow", "ellipsis").css("overflow","hidden").css("white-space","nowrap");
+ 		$("#hwpxtext"+temp).css("width", "80%").css("text-overflow", "ellipsis").css("overflow","hidden").css("white-space","nowrap");
+ 		$("#pdftext"+temp).css("width", "80%").css("text-overflow", "ellipsis").css("overflow","hidden").css("white-space","nowrap");
+ 	}
+
+ 	$(".byl_pop").css("display","none");
+
+ 	//레이어높이값
+ 	var height = $("#fileSaveLayer"+temp).height();
+ 	//본문 제일 하단 위치값 
+	var pagePos = document.querySelector('#center');
+	pagePos = pagePos.getBoundingClientRect().bottom;
+	//레이어버튼위치값
+	var layPos =document.querySelector('#imgPos'+temp);
+	layPos = layPos.getBoundingClientRect().bottom;
+	var lay_pop = $('#fileSaveLayer'+temp);
+	var pos = $('#imgPos'+temp).position();
+	
+	if(pagePos > height+layPos){ //레이어가 잘리지 않을 때 
+		lay_pop.css('top', (pos.top)+25 + 'px');
+		lay_pop.css('left', '250px')
+	}else{ //레이어가 잘릴 때
+		lay_pop.css('top', ((pos.top)-height)+ 'px');
+		lay_pop.css('left', (pos.left)+25+'px');
+	}
+	document.getElementById("fileSaveLayer"+temp).style.display="block";
+}
+
+function copyToClipBoard(temp2){
+	var content = document.getElementById('textarea'+temp2);
+	content.select();
+	document.execCommand('copy');
+	alert("주소가 클립보드에 저장되었습니다.");
+	content.setSelectionRange(0,0);
+}
+
+function delLayer(temp){
+	document.getElementById("fileSaveLayer"+temp).style.display="none";
+}
+var isDark = document.body.classList.contains("dark");
+fn_darkImage(isDark);
+
+new MutationObserver(function(){
+	if (document.body.classList.contains('dark')) return;
+	$('iframe[src*="viewer/skin/"]').each(function (){
+		this.src = this.src.replace('viewer/skin/', 'viewer/skin_light/');
+	});
+}).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
+</script> 
+  <div id="contentBody" class="scr_ctrl contentBody"> 
+   <div id="sideCenter" class="cont_area sideCenter" style="width: 1635px; opacity: 1;"> 
+    <!-- 연혁법령 안내문구 --> 
+    <!-- 법령명 --> 
+    <div id="conTop" class="cont_top conTop"> 
+     <a id="top"></a> 
+     <!-- 국민신문고 연결배너 출력 --> 
+     <h2> 도시숲 등의 조성 및 관리에 관한 법률 시행령 <span>( 약칭: 도시숲법 시행령 )</span> </h2> 
+     <div class="ct_sub"> 
+      <span> [시행 2026. 9. 11.] [대통령령 제36653호, 2026. 9. 8., 일부개정] </span> 
+     </div> 
+    </div> 
+    <!-- 소관부처 --> 
+    <div id="conScroll" class="scr_area conScroll" style="overflow-y: auto; height: 561px; width: 1635px;"> 
+     <div class="cont_subtit"> 
+      <p> <a title="팝업으로 이동" onclick="cptOfiPop('http://www.forest.go.kr/kfsweb/kfs/idx/Index.do'); return false;" href="#AJAX" target="_blank"> <span title="http://www.forest.go.kr/kfsweb/kfs/idx/Index.do" style="cursor: pointer;"> 산림청 </span> (<span title="" style="cursor: pointer;">도시숲경관과</span>), 042-481-4224 </a> </p> 
+     </div> 
+     <!-- 조문정보 --> 
+     <a name="J1:0" id="J1:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0001', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000100" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="1:0:000100:99189325" /> <span class="bl"><label for="Y000100"> 제1조(목적) </label> </span> 이 영은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508861','ALLJO','');" href="javascript:;">「도시숲 등의 조성 및 관리에 관한 법률」</a>에서 위임된 사항과 그 시행에 필요한 사항을 규정함을 목적으로 한다. </p> 
+      </div> 
+     </div> 
+     <a name="J2:0" id="J2:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0002', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000200" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="2:0:000200:99189327" /> <span class="bl"><label for="Y000200"> 제2조(가로수를 조성ㆍ관리하는 도로의 범위) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508885','ALLJO','');" href="javascript:;">「도시숲 등의 조성 및 관리에 관한 법률」</a>(이하 “법”이라 한다) <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508873','JO','');" href="javascript:;">제2조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1034508871','JO','');" href="javascript:;">제3호</a>에서 “<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508867','ALLJO','');" href="javascript:;">「도로법」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508863','JO','');" href="javascript:;">제10조</a>에 따른 도로(고속국도를 제외한다) 등 대통령령으로 정하는 도로”란 다음 각 호의 도로를 말한다. </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508869','ALLJO','');" href="javascript:;">「도로법」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508865','JO','');" href="javascript:;">제10조</a>에 따른 도로(고속국도를 제외한다) </p> 
+       <p class="pty1_de2h">2. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508875','ALLJO','');" href="javascript:;">「국토의 계획 및 이용에 관한 법률 시행령」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508877','JO','');" href="javascript:;">제2조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508879','JO','');" href="javascript:;">제2항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1034508881','JO','');" href="javascript:;">제1호</a><a title="팝업으로 이동" class="link sfon5" onclick="javascript:fncLsLawPop('1034508883','JO','');" href="javascript:;">다목부터 마목</a>까지의 규정에 따른 보행자전용도로, 보행자우선도로 및 자전거전용도로 </p> 
+       <p class="pty1_de2h">3. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508887','ALLJO','');" href="javascript:;">「농어촌도로 정비법」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508889','JO','');" href="javascript:;">제4조</a>에 따른 면도(面道) 및 이도(里道) </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J3:0" id="J3:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0003', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '014093', '289429', '99189329', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000300" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="3:0:000300:99189329" /> <span class="bl"><label for="Y000300"> 제3조(도시숲등 기본계획의 수립 등) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508985','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508987','JO','');" href="javascript:;">제5조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508981','JO','');" href="javascript:;">제2항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1034508991','JO','');" href="javascript:;">제8호</a>에서 “대통령령으로 정하는 사항”이란 다음 각 호의 사항을 말한다. <span class="sfon">&lt;개정 2024. 7. 23.&gt;</span> </p>
+       <p class="pty1_de2h">1. 도시숲ㆍ생활숲ㆍ가로수(이하 “도시숲등”이라 한다) 관련 정책의 추진체계 및 법제도의 구축ㆍ정비에 관한 사항 </p> 
+       <p class="pty1_de2h">2. 도시숲등의 확충과 질적 향상에 관한 사항 </p> 
+       <p class="pty1_de2h">3. 도시숲등의 병해충ㆍ산불ㆍ산사태 등 재해 예방 및 복구에 관한 사항 </p> 
+       <p class="pty1_de2h">4. 도시숲등 이용자의 안전관리 및 편의 증진에 관한 사항 </p> 
+       <p class="pty1_de2_1">② 산림청장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508989','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508983','JO','');" href="javascript:;">제5조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508993','JO','');" href="javascript:;">제1항</a>에 따른 도시숲등 기본계획(이하 “도시숲등기본계획”이라 한다)을 수립하거나 변경하려는 경우에는 미리 지방자치단체의 장의 의견을 들어야 한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J4:0" id="J4:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0004', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000400" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="4:0:000400:99189331" /> <span class="bl"><label for="Y000400"> 제4조(도시숲등 조성ㆍ관리계획의 수립 등) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508911','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508913','JO','');" href="javascript:;">제6조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508893','JO','');" href="javascript:;">제1항</a> 본문에 따른 도시숲등 조성ㆍ관리계획(이하 “도시숲등조성ㆍ관리계획”이라 한다)에는 다음 각 호에 관한 사항이 포함되어야 한다. </p>
+       <p class="pty1_de2h">1. 기본목표 및 추진방향 </p> 
+       <p class="pty1_de2h">2. 도시숲등의 기능 구분 </p> 
+       <p class="pty1_de2h">3. 도시숲등의 조성 및 육성 </p> 
+       <p class="pty1_de2h">4. 도시숲등의 보전ㆍ보호 및 관리 </p> 
+       <p class="pty1_de2h">5. 도시숲등의 재해 예방 및 복구 </p> 
+       <p class="pty1_de2h">6. 도시숲등 관리지표의 측정ㆍ평가 및 활용 </p> 
+       <p class="pty1_de2h">7. 도시숲등의 정보망 구축 및 운영 </p> 
+       <p class="pty1_de2h">8. 도시숲등의 조성ㆍ관리에 대한 지역주민 참여의 활성화 및 협력 </p> 
+       <p class="pty1_de2h">9. 도시숲등의 조성ㆍ관리에 소요되는 수목 등의 수급 및 재원 조달 </p> 
+       <p class="pty1_de2h">10. 그 밖에 지방자치단체의 장이 도시숲등의 조성ㆍ관리에 필요하다고 인정하는 내용 </p> 
+       <p class="pty1_de2_1">② 지방자치단체의 장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508895','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508907','JO','');" href="javascript:;">제6조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508909','JO','');" href="javascript:;">제1항</a> 본문 또는 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508915','JO','');" href="javascript:;">같은 조</a> <a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508917','JO','');" href="javascript:;">제4항</a>에 따라 도시숲등조성ㆍ관리계획을 수립하거나 변경(도시숲등기본계획의 변경에 따라 도시숲등조성ㆍ관리계획을 변경하는 경우로 한정한다)하려는 경우에는 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508897','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508891','JO','');" href="javascript:;">제5조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508899','JO','');" href="javascript:;">제5항</a>에 따른 도시숲등기본계획의 수립 또는 변경에 관한 통보를 받은 날부터 1년 이내에 해야 한다. </p> 
+       <p class="pty1_de2_1">③ 지방자치단체의 장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508901','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508903','JO','');" href="javascript:;">제6조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508905','JO','');" href="javascript:;">제1항</a> 본문 또는 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508919','JO','');" href="javascript:;">같은 조</a> <a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508921','JO','');" href="javascript:;">제4항</a>에 따라 도시숲등조성ㆍ관리계획을 수립하거나 변경한 경우에는 그 내용을 해당 지방자치단체의 인터넷 홈페이지에 게시하는 방법으로 공표해야 한다. </p> 
+       <p class="pty1_de2_1">④ 제1항제2호에 따른 도시숲등의 기능 구분에 관한 세부 사항은 <a title="팝업으로 이동" class="link" onclick="javascript:fncLsPttnLinkPop('168685');" href="javascript:;">농림축산식품부령</a>으로 정한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J4:2" id="J4:2"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0004', '02' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '014093', '289429', '99189333', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000402" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="4:2:000402:99189333" /> <span class="bl"><label for="Y000402"> 제4조의2(가로수 조성ㆍ관리계획 수립 등) </label> </span> ① 지방자치단체의 장이 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509001','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508997','JO','');" href="javascript:;">제6조의2</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508995','JO','');" href="javascript:;">제1항</a> 본문에 따라 매년 수립ㆍ시행해야 하는 가로수 조성ㆍ관리계획(이하 “연차별 가로수계획”이라 한다)에는 다음 각 호의 사항이 포함되어야 한다. </p>
+       <p class="pty1_de2h">1. 가로수의 조성ㆍ관리 현황 </p> 
+       <p class="pty1_de2h">2. 가로수의 심고 가꾸기, 옮겨심기, 제거 및 가지치기 등 가로수 조성ㆍ관리 사업의 대상, 방법 및 사후관리 </p> 
+       <p class="pty1_de2h">3. 가로수의 생육환경 개선 </p> 
+       <p class="pty1_de2h">4. 가로수의 병해충 예찰 및 방제 </p> 
+       <p class="pty1_de2h">5. 가로수의 월별 관리 계획 </p> 
+       <p class="pty1_de2h">6. 그 밖에 지방자치단체의 장이 가로수 조성ㆍ관리에 필요하다고 인정하는 사항 </p> 
+       <p class="pty1_de2_1">② 지방자치단체의 장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508999','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509003','JO','');" href="javascript:;">제6조의2</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509005','JO','');" href="javascript:;">제1항</a>에 따라 연차별 가로수계획을 수립한 경우에는 그 내용을 해당 지방자치단체의 인터넷 홈페이지에 게시하는 방법으로 공표해야 한다. </p> 
+       <p class="pty1_de2"> <span class="sfon">[본조신설 2024. 7. 23.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J5:0" id="J5:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0005', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000500" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="5:0:000500:99189335" /> <span class="bl"><label for="Y000500"> 제5조(실태조사의 범위ㆍ방법 등) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508923','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508925','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508927','JO','');" href="javascript:;">제1항</a>에 따른 도시숲등의 현황에 대한 조사(이하 “실태조사”라 한다)의 범위는 다음 각 호와 같다. </p>
+       <p class="pty1_de2h">1. 도시숲등의 기능 구분 및 조성ㆍ관리 현황 </p> 
+       <p class="pty1_de2h">2. 도시숲등의 기술개발ㆍ연구 현황 </p> 
+       <p class="pty1_de2h">3. 도시숲등의 정보망 구축ㆍ운영 현황 </p> 
+       <p class="pty1_de2h">4. 도시숲등의 조성ㆍ관리에 대한 국민참여 현황 </p> 
+       <p class="pty1_de2h">5. 그 밖에 산림청장 또는 지방자치단체의 장이 도시숲등의 조성ㆍ관리에 필요하다고 인정하는 사항 </p> 
+       <p class="pty1_de2_1">② 산림청장 또는 지방자치단체의 장은 실태조사를 다음 각 호의 구분에 따라 실시한다. </p> 
+       <p class="pty1_de2h">1. 정기조사: 10년마다 실시하되, 도시숲등기본계획 또는 도시숲등조성ㆍ관리계획을 수립하기 직전 연도에 실시 </p> 
+       <p class="pty1_de2h">2. 수시조사: 산림청장 또는 지방자치단체의 장이 도시숲등기본계획 또는 도시숲등조성ㆍ관리계획을 시행하거나 변경하기 위해 필요하다고 인정하는 경우에 수시로 실시 </p> 
+       <p class="pty1_de2_1">③ 산림청장 또는 지방자치단체의 장은 실태조사를 하려는 경우에는 조사의 목적ㆍ내용ㆍ방법 및 조사기간 등을 포함한 조사계획을 수립하고, 이를 조사대상자에게 미리 알려야 한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J6:0" id="J6:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0006', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000600" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="6:0:000600:99189337" /> <span class="bl"><label for="Y000600"> 제6조(통계관리의 범위ㆍ방법) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508929','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508931','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508933','JO','');" href="javascript:;">제3항</a>에 따른 통계관리의 범위는 다음 각 호와 같다. </p>
+       <p class="pty1_de2h">1. 지역별 도시숲등의 면적 및 1인당 도시숲 면적 현황 </p> 
+       <p class="pty1_de2h">2. 도시숲등의 기능 구분 및 조성ㆍ관리 현황 </p> 
+       <p class="pty1_de2h">3. 도시숲등의 조성ㆍ관리에 대한 국민참여 현황 </p> 
+       <p class="pty1_de2h">4. 그 밖에 산림청장이 도시숲등의 효율적인 조성 및 관리에 필요하다고 인정하는 사항 </p> 
+       <p class="pty1_de2_1">② 산림청장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508935','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508937','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508939','JO','');" href="javascript:;">제3항</a>에 따라 제1항 각 호의 사항에 관하여 2년마다 통계를 작성ㆍ관리해야 한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J7:0" id="J7:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0007', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '014093', '289429', '99189339', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000700" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="7:0:000700:99189339" /> <span class="bl"><label for="Y000700"> 제7조(가로수의 조성ㆍ관리) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508859','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509027','JO','');" href="javascript:;">제12조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509061','JO','');" href="javascript:;">제2항</a>에 따른 진단조사(이하 “진단조사”라 한다)의 대상ㆍ방법 및 절차는 <a title="팝업으로 이동" class="link sfon6" onclick="javascript:fncLsLawPop('1034509033','BE','');" href="javascript:;">별표 1</a>과 같다. <span class="sfon">&lt;신설 2024. 7. 23.&gt;</span> </p>
+       <p class="pty1_de2_1">② <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509031','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509063','JO','');" href="javascript:;">제12조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509065','JO','');" href="javascript:;">제5항</a>에서 “<a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508855','ALLJO','');" href="javascript:;">「도로법」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509025','JO','');" href="javascript:;">제2조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1034508857','JO','');" href="javascript:;">제5호</a>에 따른 도로관리청 등 대통령령으로 정하는 자”란 다음 각 호의 자를 말한다. <span class="sfon">&lt;개정 2024. 7. 23., 2026. 9. 8.&gt;</span> </p> 
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508843','ALLJO','');" href="javascript:;">「도로법」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508845','JO','');" href="javascript:;">제2조</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1034509019','JO','');" href="javascript:;">제5호</a>에 따른 도로관리청 </p> 
+       <p class="pty1_de2h">2. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509015','ALLJO','');" href="javascript:;">「도로법」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508841','JO','');" href="javascript:;">제31조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509017','JO','');" href="javascript:;">제2항</a>, <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509067','JO','');" href="javascript:;">제32조</a>, <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508853','JO','');" href="javascript:;">제33조</a>, <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508849','JO','');" href="javascript:;">제35조</a> 또는 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508851','JO','');" href="javascript:;">제37조</a>에 따라 도로공사를 시행하거나 도로의 유지ㆍ관리를 하는 자 </p> 
+       <p class="pty1_de2_1">③ <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509021','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508847','JO','');" href="javascript:;">제12조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509023','JO','');" href="javascript:;">제6항</a>의 가로수의 조성ㆍ관리에 따른 수종선정 기준 및 심는 지역 기준 등은 <a title="팝업으로 이동" class="link sfon6" onclick="javascript:fncLsLawPop('1034509029','BE','');" href="javascript:;">별표 2</a>와 같다. <span class="sfon">&lt;신설 2024. 7. 23., 2026. 9. 8.&gt;</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J7:2" id="J7:2"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0007', '02' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '014093', '289429', '99189341', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000702" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="7:2:000702:99189341" /> <span class="bl"><label for="Y000702"> 제7조의2(우수 도시숲등의 선정 방법 및 절차) </label> </span> ① 산림청장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509069','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509035','JO','');" href="javascript:;">제18조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509071','JO','');" href="javascript:;">제1항</a>에 따라 우수 도시숲등을 선정하기 위하여 매년 우수 도시숲등의 선정 계획을 수립하여 산림청의 인터넷 홈페이지에 공고해야 한다. </p>
+       <p class="pty1_de2_1">② 우수 도시숲등의 선정을 받으려는 자는 제1항에 따른 선정 계획에서 정하는 바에 따라 산림청장에게 신청해야 한다. </p> 
+       <p class="pty1_de2_1">③ 산림청장은 제2항에 따른 신청을 받은 경우에는 다음 각 호의 사항을 고려하여 우수 도시숲등을 선정해야 한다. </p> 
+       <p class="pty1_de2h">1. 도시숲등의 위치ㆍ규모ㆍ구성ㆍ생육환경 </p> 
+       <p class="pty1_de2h">2. 도시숲등의 관리 방법ㆍ체계 </p> 
+       <p class="pty1_de2h">3. 도시숲등의 이용도 </p> 
+       <p class="pty1_de2h">4. 도시숲등의 조성ㆍ관리에 대한 지역사회의 참여도 </p> 
+       <p class="pty1_de2h">5. 그 밖에 산림청장이 우수 도시숲등의 선정에 필요하다고 인정하는 사항 </p> 
+       <p class="pty1_de2_1">④ 산림청장은 제3항에 따라 우수 도시숲등을 선정한 경우에는 그 사실을 산림청의 인터넷 홈페이지에 게시해야 한다. </p> 
+       <p class="pty1_de2"> <span class="sfon">[본조신설 2026. 9. 8.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J7:3" id="J7:3"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0007', '03' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '014093', '289429', '99189343', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000703" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="7:3:000703:99189343" /> <span class="bl"><label for="Y000703"> 제7조의3(우수 도시숲등에 대한 지원시책) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509037','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509073','JO','');" href="javascript:;">제18조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509039','JO','');" href="javascript:;">제1항</a>에 따른 지원시책에는 다음 각 호의 사항이 포함되어야 한다. </p>
+       <p class="pty1_de2_1"> </p> 
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509075','JO','');" href="javascript:;">제7조의2</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509077','JO','');" href="javascript:;">제3항</a>에 따라 선정된 우수 도시숲등의 조성자 또는 관리자에 대한 포상 </p> 
+       <p class="pty1_de2h">2. 우수 도시숲등 선정 사례집 발간 </p> 
+       <p class="pty1_de2h">3. 다양한 매체를 활용한 홍보 </p> 
+       <p class="pty1_de2h">4. 그 밖에 산림청장이 우수 도시숲등에 대한 지원에 필요하다고 인정하는 사항 </p> 
+       <p class="pty1_de2"> <span class="sfon">[본조신설 2026. 9. 8.]</span> </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J8:0" id="J8:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0008', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000800" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="8:0:000800:99189345" /> <span class="bl"><label for="Y000800"> 제8조(도시숲등의 기부채납) </label> </span> ① 산림청장 또는 지방자치단체의 장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508945','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508955','JO','');" href="javascript:;">제19조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508957','JO','');" href="javascript:;">제1항</a>에 따라 토지 및 그 토지의 정착물(이하 “토지등”이라 한다)과 나무의 기부를 받으려는 경우에는 그 토지등과 나무를 기부하려는 자로부터 다음 각 호에 관한 사항을 기재한 기부서를 받아야 한다. </p>
+       <p class="pty1_de2h">1. 기부하려는 토지등과 나무의 표시 </p> 
+       <p class="pty1_de2h">2. 기부하려는 자의 성명(법인인 경우에는 그 명칭과 대표자의 성명) 및 주소 </p> 
+       <p class="pty1_de2h">3. 기부의 목적 </p> 
+       <p class="pty1_de2h">4. 기부하려는 토지등과 나무의 가격 </p> 
+       <p class="pty1_de2_1">② 제1항에 따른 기부서에는 다음 각 호의 서류 및 도면을 첨부해야 한다. </p> 
+       <p class="pty1_de2h">1. 기부하려는 토지등과 나무에 대한 소유권을 증명할 수 있는 서류 </p> 
+       <p class="pty1_de2h">2. 기부하려는 토지등과 나무의 현황을 표시한 도면 </p> 
+       <p class="pty1_de2h">3. 그 밖에 기부하려는 토지등과 나무에 대한 권리 확보에 필요한 서류 </p> 
+       <p class="pty1_de2_1">③ 산림청장 또는 지방자치단체의 장은 제1항 및 제2항에 따른 기부서와 서류 및 도면을 제출받은 경우 해당 토지등과 나무의 권리관계 확인 등을 위해 필요하면 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508959','ALLJO','');" href="javascript:;">「전자정부법」</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508961','JO','');" href="javascript:;">제36조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508963','JO','');" href="javascript:;">제1항</a>에 따른 행정정보의 공동이용을 통해 건축물등기사항증명서 또는 토지등기사항증명서, 건축물대장, 토지대장, 임야대장, 지적도나 임야도 등을 확인해야 한다. </p> 
+       <p class="pty1_de2_1">④ 산림청장 또는 지방자치단체의 장은 다음 각 호의 어느 하나에 해당하는 경우에는 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508941','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508943','JO','');" href="javascript:;">제19조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508947','JO','');" href="javascript:;">제1항</a>에 따른 기부를 받지 않을 수 있다. </p> 
+       <p class="pty1_de2h">1. 기부하려는 토지등과 나무가 도시숲등의 조성ㆍ관리 목적에 부합하지 않는 경우 </p> 
+       <p class="pty1_de2h">2. 기부하려는 토지등과 나무로는 도시숲등의 조성ㆍ관리가 곤란한 경우 </p> 
+       <p class="pty1_de2h">3. 기부하려는 토지등과 나무에 대한 유지ㆍ관리 비용이 지나치게 많이 드는 경우 </p> 
+       <p class="pty1_de2h">4. 토지등과 나무의 기부에 도시숲등의 조성ㆍ관리에 적합하지 않은 조건이 붙은 경우 </p> 
+       <p class="pty1_de2h">5. 그 밖에 국가 또는 지방자치단체에 이익이 없는 것으로 인정되는 경우 </p> 
+       <p class="pty1_de2_1">⑤ 산림청장 또는 지방자치단체의 장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508949','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508951','JO','');" href="javascript:;">제19조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508953','JO','');" href="javascript:;">제1항</a>에 따라 기부를 받은 토지등과 나무가 도시숲등의 조성ㆍ관리를 위한 목적에 적합하게 사용ㆍ관리될 수 있도록 기부재산 사용ㆍ관리계획을 수립해야 한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J9:0" id="J9:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0009', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y000900" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="9:0:000900:99189347" /> <span class="bl"><label for="Y000900"> 제9조(보조금의 반환) </label> </span> ① <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508973','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508975','JO','');" href="javascript:;">제21조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508965','JO','');" href="javascript:;">제1항</a> 단서에서 “대통령령으로 정하는 기간”이란 5년을 말한다. </p>
+       <p class="pty1_de2_1">② <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034508967','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508969','JO','');" href="javascript:;">제21조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508971','JO','');" href="javascript:;">제2항</a>에 따른 반환명령의 대상 금액은 <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034508977','JO','');" href="javascript:;">같은 조</a> <a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034508979','JO','');" href="javascript:;">제1항</a>에 따른 보조받거나 지원받은 금액(이하 “보조금”이라 한다)에 보조금 지급일부터 반환일까지 <a title="팝업으로 이동" class="link" onclick="javascript:fncLsPttnLinkPop('168687');" href="javascript:;">농림축산식품부령</a>으로 정하는 이자를 더한 금액으로 한다. 이 경우 이자는 날수에 비례하여 계산한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J10:0" id="J10:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0010', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '014093', '289429', '99189349', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y001000" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="10:0:001000:99189349" /> <span class="bl"><label for="Y001000"> 제10조(권한 등의 위임ㆍ위탁) </label> </span> ① 산림청장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509149','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509151','JO','');" href="javascript:;">제25조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509115','JO','');" href="javascript:;">제1항</a>에 따라 다음 각 호의 권한을 그 소관에 따라 산림교육원장, 산림항공본부장, 국립산림품종관리센터장 또는 지방산림청장에게 위임한다. </p>
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509103','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509105','JO','');" href="javascript:;">제19조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509089','JO','');" href="javascript:;">제1항</a> 및 <a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509107','JO','');" href="javascript:;">제2항</a>에 따른 기부를 받은 나무와 토지등의 취득, 관리ㆍ처분 </p> 
+       <p class="pty1_de2h">2. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509119','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509163','JO','');" href="javascript:;">제21조</a>에 따른 보조금의 반환에 관한 권한 </p> 
+       <p class="pty1_de2h">3. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509053','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509085','JO','');" href="javascript:;">제22조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509055','JO','');" href="javascript:;">제1항</a> 및 <a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509087','JO','');" href="javascript:;">제2항</a>에 따른 원상회복ㆍ제거명령, 대집행 및 비용 징수 </p> 
+       <p class="pty1_de2h">4. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509045','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509081','JO','');" href="javascript:;">제28조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509047','JO','');" href="javascript:;">제2항</a>에 따른 과태료의 부과ㆍ징수(<a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509111','JO','');" href="javascript:;">같은 조</a> <a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509141','JO','');" href="javascript:;">제1항</a><a title="팝업으로 이동" class="link sfon4" onclick="javascript:fncLsLawPop('1034509143','JO','');" href="javascript:;">제1호</a>의 위반행위로 한정한다) </p> 
+       <p class="pty1_de2_1">② 산림청장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509041','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509079','JO','');" href="javascript:;">제25조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509043','JO','');" href="javascript:;">제4항</a>에 따라 다음 각 호의 업무를 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509095','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509097','JO','');" href="javascript:;">제16조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509099','JO','');" href="javascript:;">제1항</a> 본문에 따라 산림청장이 지정한 도시숲지원센터에 위탁할 수 있다. <span class="sfon">&lt;개정 2024. 7. 23., 2026. 9. 8.&gt;</span> </p> 
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509049','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509051','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509083','JO','');" href="javascript:;">제1항</a>에 따른 실태조사 </p> 
+       <p class="pty1_de2h">2. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509121','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509165','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509123','JO','');" href="javascript:;">제3항</a>에 따른 도시숲등 관련 자료의 수집ㆍ분석 및 통계관리 </p> 
+       <p class="pty1_de2h">3. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509057','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509059','JO','');" href="javascript:;">제11조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509101','JO','');" href="javascript:;">제4항</a>에 따른 도시숲등 관리지표의 운영 </p> 
+       <p class="pty1_de2h">4. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509125','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509167','JO','');" href="javascript:;">제18조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509169','JO','');" href="javascript:;">제1항</a>에 따른 우수 도시숲등의 선정 </p> 
+       <p class="pty1_de2_1">③ 지방자치단체의 장은 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509091','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509109','JO','');" href="javascript:;">제25조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509093','JO','');" href="javascript:;">제4항</a>에 따라 다음 각 호의 업무를 <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509145','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509113','JO','');" href="javascript:;">제16조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509147','JO','');" href="javascript:;">제1항</a> 본문에 따라 산림청장 또는 해당 지방자치단체의 장이 지정한 도시숲지원센터에 위탁할 수 있다. </p> 
+       <p class="pty1_de2h">1. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509153','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509155','JO','');" href="javascript:;">제7조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509157','JO','');" href="javascript:;">제1항</a>에 따른 실태조사 </p> 
+       <p class="pty1_de2h">2. <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509117','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509159','JO','');" href="javascript:;">제11조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509161','JO','');" href="javascript:;">제5항</a>에 따른 관할 도시숲등의 측정ㆍ평가 </p> 
+       <p class="pty1_de2_1">④ 산림청장 또는 지방자치단체의 장은 제2항 또는 제3항에 따라 업무를 위탁한 경우 위탁받는 기관 및 위탁업무의 내용을 관보 또는 공보에 고시해야 한다. </p> 
+       <p></p> 
+      </div> 
+     </div> 
+     <a name="J11:0" id="J11:0"></a> 
+     <div class="pgroup"> 
+      <ul class="lawico01"> 
+       <li> <a title="조문체계도 팝업으로 이동" style="text-decoration: none;" onclick="joStmdPop('289429', '0011', '00' );return false; " href="#AJAX"> <img alt="조문체계도버튼" src="/LSW/assets/images/viewer/btn-pan.svg" /> </a> </li> 
+       <li> <a title="연혁 팝업으로 이동" style="text-decoration: none;" onclick="fJoHstShow(this, '014093', '289429', '99189351', '010202');return false;" href="#AJAX"> <img alt="연혁" src="/LSW/assets/images/viewer/btn-yeon.svg" /> </a></li> 
+      </ul> 
+      <div class="lawcon"> 
+       <p class="pty1_p4"> <input name="joNoList" id="Y001100" style="vertical-align: middle;" onclick="getJoSelectLayer(this,'');" type="checkbox" value="11:0:001100:99189351" /> <span class="bl"><label for="Y001100"> 제11조(과태료의 부과기준) </label> </span> <a title="팝업으로 이동" class="link sfon1" onclick="javascript:fncLsLawPop('1034509011','ALLJO','');" href="javascript:;">법</a> <a title="팝업으로 이동" class="link sfon2" onclick="javascript:fncLsLawPop('1034509009','JO','');" href="javascript:;">제28조</a><a title="팝업으로 이동" class="link sfon3" onclick="javascript:fncLsLawPop('1034509013','JO','');" href="javascript:;">제1항</a>에 따른 과태료의 부과기준은 <a title="팝업으로 이동" class="link sfon6" onclick="javascript:fncLsLawPop('1034509007','BE','');" href="javascript:;">별표 3</a>과 같다. <span class="sfon">&lt;개정 2024. 7. 23.&gt;</span> </p> 
+      </div> 
+     </div> 
+     <!-- 조문정보 --> 
+     <!-- 부칙 영역 끝 --> 
+     <br /> 
+     <div id="arDivArea"> 
+      <a name="arArea"></a> 
+      <a name="J12917713" id="J12917713"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <a class="nun" onclick="arView('ar12917713','<대통령령 제31739호,  2021. 6. 8.>'); return false;" href="#AJAX"> <img id="ar12917713btn" style="vertical-align: middle;" alt="부칙 <대통령령 제31739호,  2021. 6. 8.>조문목록 접기" src="/LSW/assets/images/viewer/brn-fold.svg" /> </a> <input name="arInf" id="chk12917713" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제31739호,  2021. 6. 8.>체크박스 " value="12917713" /> <a class="nun" onclick="arView('ar12917713','<대통령령 제31739호,  2021. 6. 8.>'); return false;" href="#AJAX"> <label for="chk12917713"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제31739호, 2021. 6. 8.&gt;</span> </a> <a class="nun" onclick="arView('ar12917713','<대통령령 제31739호,  2021. 6. 8.>');return false;" href="#AJAX"> <img id="ar12917713MrBtn" style="vertical-align: middle;" alt="부칙 <대통령령 제31739호,  2021. 6. 8.>보기" src="/LSW/images/button/btn_more_bu.gif" /> </a> </p> 
+       <p class="pty3_dep1"><span class="bl">제1조(시행일)</span> 이 영은 2021년 6월 10일부터 시행한다.</p>
+       <div id="ar12917713">
+        <p class="pty3_dep1"><span class="bl">제2조(다른 법령의 개정)</span> ① 국유림의 경영 및 관리에 관한 법률 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제12조제1항제1호를 다음과 같이 하고, 같은 항에 제1호의2를 다음과 같이 신설한다.</p>
+        <p class="pty3_dep2"> 1. 「산림자원의 조성 및 관리에 관한 법률」에 따른 채종림ㆍ시험림으로 필요한 경우</p>
+        <p class="pty3_dep2"> 1의2. 「도시숲 등의 조성 및 관리에 관한 법률」에 따른 도시숲ㆍ생활숲으로 필요한 경우</p>
+        <p class="pty3_dep2"> ② 산림교육의 활성화에 관한 법률 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 별표 2의 숲해설가의 배치시설란 중 “「산림자원의 조성 및 관리에 관한 법률」 제2조제4호 및 제5호에 따른 도시림 및 생활림”을 “「도시숲 등의 조성 및 관리에 관한 법률」 제2조제1호 및 제2호에 따른 도시숲 및 생활숲”으로 한다.</p>
+        <p class="pty3_dep2"> ③ 산림기술 진흥 및 관리에 관한 법률 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제13조제1항제1호아목을 다음과 같이 한다. </p>
+        <p class="pty3_dep2"> 아. 「도시숲 등의 조성 및 관리에 관한 법률」 제2조에 따른 도시숲ㆍ생활숲ㆍ가로수의 조성ㆍ관리를 위하여 시행하는 사업(이하 “도시숲등조성ㆍ관리사업”이라 한다)</p>
+        <p class="pty3_dep2"> 별표 3의 산림경영기술자의 업무범위란 중 “도시림등 조성사업”을 각각 “도시숲등조성ㆍ관리사업”으로 하고, 같은 표의 녹지조경기술자의 업무범위란 중 “도시림등 조성사업”을 “도시숲등조성ㆍ관리사업”으로 한다.</p>
+        <p class="pty3_dep2"> 별표 4의 전문업의 녹지조경의 업무범위란 중 “도시림등 조성사업”을 “도시숲등조성ㆍ관리사업”으로 한다.</p>
+        <p class="pty3_dep2"> 별표 5의 설계, 산림사업시행 및 감리의 사업종류란 중 “도시림등 조성”을 각각 “도시숲등의 조성ㆍ관리”로 한다.</p>
+        <p class="pty3_dep2"> ④ 산림보호법 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제9조 중 “「산림자원의 조성 및 관리에 관한 법률」 제2조제4호의 도시림”을 “「도시숲 등의 조성 및 관리에 관한 법률」 제2조제1호의 도시숲”으로 한다.</p>
+        <p class="pty3_dep2"> ⑤ 산림자원의 조성 및 관리에 관한 법률 시행령 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제2조제2항제10호의2 중 “도시림ㆍ생활림ㆍ가로수(이하 "도시림등"이라 한다)”를 “「도시숲 등의 조성 및 관리에 관한 법률」 제2조에 따른 도시숲ㆍ생활숲ㆍ가로수(이하 "도시숲등"이라 한다)”로 하고, 같은 호 단서를 삭제한다. </p>
+        <p class="pty3_dep2"> 제2조제3항 및 제4항을 각각 삭제한다.</p>
+        <p class="pty3_dep2"> 제2장제4절(제18조, 제18조의2 및 제19조)을 삭제한다. </p>
+        <p class="pty3_dep2"> 제21조제4호 중 “도시림등의 조성사업”을 “도시숲등의 조성ㆍ관리사업”으로 한다.</p>
+        <p class="pty3_dep2"> 제24조제1항제5호 중 “도시림등의 조성”을 “도시숲등의 조성ㆍ관리”로 한다.</p>
+        <p class="pty3_dep2"> 제68조제8호를 다음과 같이 한다.</p>
+        <p class="pty3_dep2"> 8. 도시숲등의 조성ㆍ관리</p>
+        <p class="pty3_dep2"> 별표 1 제6호의 산림사업의 종류란 중 “도시림등 조성”을 “도시숲등의 조성ㆍ관리”로 하고, 같은 호의 산림사업의 범위란의 가목부터 다목까지를 각각 다음과 같이 한다.</p>
+        <p class="pty3_dep2"> 가. 도시숲에서의 수목 등의 식재 및 편의시설의 설치</p>
+        <p class="pty3_dep2"> 나. 생활숲의 조성ㆍ관리</p>
+        <p class="pty3_dep2"> 다. 가로수의 조성ㆍ관리</p>
+        <p class="pty3_dep2"> ⑥ 산림청과 그 소속기관 직제 일부를 다음과 같이 개정한다.</p>
+        <p class="pty3_dep2"> 제10조제2항제10호 중 “도시림ㆍ생활림”을 “도시숲ㆍ생활숲”으로 한다.</p>
+       </div> 
+      </div> 
+      <a name="J12917715" id="J12917715"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12917715btn" style="vertical-align: middle;" alt="부칙<대통령령 제34740호,  2024. 7. 23.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12917715" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제34740호,  2024. 7. 23.>체크박스 " value="12917715" /> <a class="nun" onclick="arView('ar12917715','<대통령령 제34740호,  2024. 7. 23.>'); return false;" href="#AJAX"> <label for="chk12917715"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제34740호, 2024. 7. 23.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">이 영은 2024년 7월 24일부터 시행한다.</p> 
+      </div> 
+      <a name="J12917717" id="J12917717"></a> 
+      <div class="pgroup"> 
+       <p class="pty3" style="margin-bottom: -1px;"> <img id="ar12917717btn" style="vertical-align: middle;" alt="부칙<대통령령 제36653호,  2026. 9. 8.>조문목록 없음" src="/LSW/assets/images/viewer/ico-dot.svg" /> <input name="arInf" id="chk12917717" style="vertical-align: middle;" type="checkbox" alt="부칙 <대통령령 제36653호,  2026. 9. 8.>체크박스 " value="12917717" /> <a class="nun" onclick="arView('ar12917717','<대통령령 제36653호,  2026. 9. 8.>'); return false;" href="#AJAX"> <label for="chk12917717"> <span class="bl"> 부      칙</span> </label> <span class="sfon">&lt;대통령령 제36653호, 2026. 9. 8.&gt;</span> </a> </p> 
+       <p class="pty3_dep1">이 영은 2026년 9월 11일부터 시행한다.</p> 
+      </div> 
+     </div> 
+     <!-- 부칙 영역 끝 --> 
+     <!-- 별표 서식 시작 --> 
+     <input type="hidden" id="bylLnkDpYn" value="0" /> 
+     <br /> 
+     <a name="byl"></a> 
+     <ul class="pconfile pb30 pcf_sec01"> 
+      <li style="position: relative;"> <span class="pcf_cover "> <a name="J18446299" id="J18446299"></a> <a class="blu" onclick="bylInfoDiv('18446299');" href="#AJAX"> <img id="by18446299btn" style="margin-left: -13px;" alt="별표" src="/LSW/assets/images/viewer/btn-more.svg" /> </a> <a class="blu" onclick="bylInfoDiv('18446299');" href="#AJAX"> [별표 1] 진단조사의 대상ㆍ방법 및 절차(제7조제1항 관련) </a> <a href="flDownload.do?gubun=&amp;flSeq=169040621&amp;bylClsCd=110201"> <img alt="HWP파일 다운로드" src="/LSW/assets/images/viewer/ico-hwp.svg" /> </a> <a href="flDownload.do?gubun=&amp;flSeq=169040623&amp;bylClsCd=110201"> <img alt="PDF파일 다운로드" src="/LSW/assets/images/viewer/ico-pdf.svg" /> </a> <a href="javascript:;" onclick="window.open('lsBylInfoPLinkR.do?bylSeq=18446299&amp;lsiSeq=289429&amp;viewerPopYn=Y', '', 'width=1285, height=800')"> <img alt="법령별표 한글주소" src="/LSW/assets/images/ico-view.svg" id="imgPos0" /> </a> </span> 
+       <div class="d_cont_bx" id="byl18446299" style="display: none;"> 
+       </div> 
+       <div class="d_cont_bx" id="svByl18446299" name="169040623" style="display: none; overflow: auto; width: 926px; height: 470px;"> 
+       </div> </li> 
+      <li style="position: relative;"> <span class="pcf_cover "> <a name="J18446301" id="J18446301"></a> <a class="blu" onclick="bylInfoDiv('18446301');" href="#AJAX"> <img id="by18446301btn" style="margin-left: -13px;" alt="별표" src="/LSW/assets/images/viewer/btn-more.svg" /> </a> <a class="blu" onclick="bylInfoDiv('18446301');" href="#AJAX"> [별표 2] 가로수의 조성ㆍ관리에 따른 수종선정 기준 및 심는 지역 기준 등(제7조제3항 관련) </a> <a href="flDownload.do?gubun=&amp;flSeq=169040627&amp;bylClsCd=110201"> <img alt="HWP파일 다운로드" src="/LSW/assets/images/viewer/ico-hwp.svg" /> </a> <a href="flDownload.do?gubun=&amp;flSeq=169040629&amp;bylClsCd=110201"> <img alt="PDF파일 다운로드" src="/LSW/assets/images/viewer/ico-pdf.svg" /> </a> <a href="javascript:;" onclick="window.open('lsBylInfoPLinkR.do?bylSeq=18446301&amp;lsiSeq=289429&amp;viewerPopYn=Y', '', 'width=1285, height=800')"> <img alt="법령별표 한글주소" src="/LSW/assets/images/ico-view.svg" id="imgPos1" /> </a> </span> 
+       <div class="d_cont_bx" id="byl18446301" style="display: none;"> 
+       </div> 
+       <div class="d_cont_bx" id="svByl18446301" name="169040629" style="display: none; overflow: auto; width: 926px; height: 470px;"> 
+       </div> </li> 
+      <li style="position: relative;"> <span class="pcf_cover "> <a name="J18446303" id="J18446303"></a> <a class="blu" onclick="bylInfoDiv('18446303');" href="#AJAX"> <img id="by18446303btn" style="margin-left: -13px;" alt="별표" src="/LSW/assets/images/viewer/btn-more.svg" /> </a> <a class="blu" onclick="bylInfoDiv('18446303');" href="#AJAX"> [별표 3] 과태료의 부과기준(제11조 관련) </a> <a href="flDownload.do?gubun=&amp;flSeq=169040637&amp;bylClsCd=110201"> <img alt="HWP파일 다운로드" src="/LSW/assets/images/viewer/ico-hwp.svg" /> </a> <a href="flDownload.do?gubun=&amp;flSeq=169040639&amp;bylClsCd=110201"> <img alt="PDF파일 다운로드" src="/LSW/assets/images/viewer/ico-pdf.svg" /> </a> <a href="javascript:;" onclick="window.open('lsBylInfoPLinkR.do?bylSeq=18446303&amp;lsiSeq=289429&amp;viewerPopYn=Y', '', 'width=1285, height=800')"> <img alt="법령별표 한글주소" src="/LSW/assets/images/ico-view.svg" id="imgPos2" /> </a> </span> 
+       <div class="d_cont_bx" id="byl18446303" style="display: none;"> 
+       </div> 
+       <div class="d_cont_bx" id="svByl18446303" name="169040639" style="display: none; overflow: auto; width: 926px; height: 470px;"> 
+       </div> </li> 
+     </ul> 
+     <br /> 
+     <!-- 별표 서식 끝 --> 
+    </div> 
+   </div> 
+  </div> 
+ </body>
+</html>

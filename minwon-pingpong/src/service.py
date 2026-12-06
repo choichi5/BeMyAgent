@@ -1,4 +1,4 @@
-"""도구 3개: 입력 검증 → 기관 이름 통일 → 참조 엔진 → 결과 보정 → 카드.
+"""도구 4개: 기존 시설 판정 3개와 별도 생활민원 접수 준비.
 
 판정 규칙의 본체는 reference/engine.py다. 여기서도 결과를 두 가지 바꾼다(judge_reply 끝):
 묶음 이름(시장·군수·구청장)이 답한 기관이면 재검토 요청으로, 모르는 기관 이름이면 확신 한 단계 낮춤.
@@ -15,6 +15,7 @@ import engine  # noqa: E402
 from engine import GOV, LOCAL, MAYOR, METRO, METRO_SHORT, MOLIT  # noqa: E402
 
 import render  # noqa: E402
+import petition  # noqa: E402
 
 FACILITY = ("가로등", "보도도로", "신호표지", "전주통신주", "방치폐기물")
 PLACE = ("도로", "단지안", "사유지", "공공장소", "모름")
@@ -276,7 +277,55 @@ def get_basis(args):
     return {"result": entries, "key": engine.key(entries), "display_markdown": render.basis_card(entries)}
 
 
-TOOLS = {"route_report": route_report, "judge_reply": judge_reply, "get_basis": get_basis}
+def _petition_text(d, name, limit=200, required=False):
+    if name in d and not isinstance(d[name], str):
+        raise ToolError("BAD_INPUT", f"{name}: 문자열이어야 합니다")
+    return _str(d, name, limit, None if required else "").strip()
+
+
+def _petition_step(d, current=False):
+    fields = ("from_agency", "disposition", "transferred", "named_agency", "channel", "quote")
+    _obj(d, "reply" if current else "history", (*fields, "reply_text") if current else fields)
+    out = {"from_agency": _petition_text(d, "from_agency", 100, True),
+           "disposition": _enum(d, "disposition", DISPOSITION), "transferred": _bool(d, "transferred"),
+           "named_agency": _petition_text(d, "named_agency", 100),
+           "channel": _enum(d, "channel", CHANNEL) if "channel" in d else "전자"}
+    # 인용은 가림·공백 정리보다 먼저 원문과 대조한다.
+    if current:
+        out["reply_text"] = _str(d, "reply_text", MAX_REPLY)
+        if "quote" in d and not isinstance(d["quote"], str):
+            raise ToolError("BAD_INPUT", "quote: 문자열이어야 합니다")
+        quote = d.get("quote", out["reply_text"])
+        if len(quote) > MAX_REPLY:
+            raise ToolError("TOO_LONG", f"quote: {MAX_REPLY}자를 넘습니다")
+        if not quote.strip() or quote not in out["reply_text"]:
+            raise ToolError("QUOTE_NOT_FOUND", "근거 문장이 회신 원문에 글자 그대로 없습니다")
+        out["quote"] = quote
+    else:
+        out["quote"] = _petition_text(d, "quote", MAX_REPLY)
+    return out
+
+
+def prepare_petition(args):
+    _obj(args, "arguments", ("text", "address", "occurred_at", "requested_action", "immediate_danger", "reply", "history"))
+    facts = {"text": _petition_text(args, "text", MAX_REPLY, True),
+             "address": _petition_text(args, "address"), "occurred_at": _petition_text(args, "occurred_at", 100),
+             "requested_action": _petition_text(args, "requested_action", 1000)}
+    danger = _bool(args, "immediate_danger") if "immediate_danger" in args else False
+    if danger:
+        return petition.prepare(facts, True, None, [])
+    reply = _petition_step(args["reply"], current=True) if "reply" in args else None
+    raw = args.get("history", [])
+    if not isinstance(raw, list) or len(raw) > 20:
+        raise ToolError("BAD_INPUT", "history: 20건 이하의 목록이어야 합니다")
+    history = [_petition_step(step) for step in raw]
+    if history and reply is None:
+        raise ToolError("BAD_INPUT", "history: 최신 회신을 reply에 함께 넣어 주세요")
+    return petition.prepare(facts, danger, reply, history)
+
+
+TOOLS = {"route_report": route_report, "judge_reply": judge_reply, "get_basis": get_basis,
+         "prepare_petition": prepare_petition}
 
 
 def call(name, args):

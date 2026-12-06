@@ -1,0 +1,1071 @@
+{
+  "date": "2026-12-06",
+  "scope": "질문에 대응하는 구조화 입력을 로컬 MCP로 재생. LLM 사실 추출·운영 빌더 미검증. 모든 주소·연락 정보는 합성 시험값.",
+  "passed": 42,
+  "total": 42,
+  "cases": [
+    {
+      "id": "N1",
+      "question": "경기도 한빛시 새솔동 7 앞 길가 가로등이 며칠째 꺼져 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "가로등",
+        "address": "경기도 한빛시 새솔동 7",
+        "place": "도로",
+        "text": "경기도 한빛시 새솔동 7 앞 길가 가로등이 며칠째 꺼져 있어요."
+      },
+      "expected": {
+        "result.confidence": "유력"
+      },
+      "passed": true,
+      "key": "2a508295",
+      "error": null,
+      "card_sha256": "db44b74571950594e74cacfc2f3dd16181a7b63c92b6c65d59990a61a96fd3b0"
+    },
+    {
+      "id": "N2",
+      "question": "경기도 한빛시 솔내면 90 앞 도로가 움푹 패였어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 솔내면 90",
+        "place": "도로",
+        "text": "경기도 한빛시 솔내면 90 앞 도로가 움푹 패였어요."
+      },
+      "expected": {
+        "result.confidence": "확인 필요"
+      },
+      "passed": true,
+      "key": "0d5d7c64",
+      "error": null,
+      "card_sha256": "d70ddc5a405f5954bed6406581eb49658c3a9b90ce0c322f031c18165556bea4"
+    },
+    {
+      "id": "N3",
+      "question": "충청남도 가람군 나루읍 3 앞 군도에 포트홀이 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "충청남도 가람군 나루읍 3",
+        "place": "도로",
+        "road": "시군구도",
+        "text": "충청남도 가람군 나루읍 3 앞 군도에 포트홀이 있어요."
+      },
+      "expected": {
+        "result.confidence": "확정"
+      },
+      "passed": true,
+      "key": "22eeacfe",
+      "error": null,
+      "card_sha256": "fa571f7ac0404ee9372d952190ceb9a0d2c98c8ce054a8e62ed3e03d72f5902d"
+    },
+    {
+      "id": "N4",
+      "question": "경기도 한빛시 새솔동 100 아파트 단지 안에 폐가전이 쌓여 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "방치폐기물",
+        "address": "경기도 한빛시 새솔동 100",
+        "place": "단지안",
+        "text": "경기도 한빛시 새솔동 100 아파트 단지 안에 폐가전이 쌓여 있어요."
+      },
+      "expected": {
+        "result.confidence": "확정"
+      },
+      "passed": true,
+      "key": "b06a1c66",
+      "error": null,
+      "card_sha256": "f2a4ab84de83523564eba0254004bc03e5d2ee676392164aee159463b7d37016"
+    },
+    {
+      "id": "N5",
+      "question": "서울특별시 다온구 하늘동 22 앞 도로의 횡단보도 표지판이 돌아가 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "신호표지",
+        "address": "서울특별시 다온구 하늘동 22",
+        "place": "도로",
+        "text": "서울특별시 다온구 하늘동 22 앞 도로의 횡단보도 표지판이 돌아가 있어요."
+      },
+      "expected": {
+        "result.confidence": "유력"
+      },
+      "passed": true,
+      "key": "bbeb1cfd",
+      "error": null,
+      "card_sha256": "7c15aaa5b7588e33f99eee4801e328ad8d9f524f7b9569f41bdcba8e8471e3da"
+    },
+    {
+      "id": "N6",
+      "question": "통신주 전선 정리가 안 돼 있어요. 표찰에는 누리통신이라고 적혀 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "전주통신주",
+        "owner_tag": "누리통신",
+        "text": "통신주 전선 정리가 안 돼 있어요. 표찰에는 누리통신이라고 적혀 있어요."
+      },
+      "expected": {
+        "result.confidence": "유력"
+      },
+      "passed": true,
+      "key": "9570ba9e",
+      "error": null,
+      "card_sha256": "fdb06a645efcfa14e1d0675efe8782dba372417951d10fdadb9857cb1a106610"
+    },
+    {
+      "id": "N7",
+      "question": "경기도 한빛시 새솔동 5 공원에 누가 타이어를 버렸어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "방치폐기물",
+        "address": "경기도 한빛시 새솔동 5",
+        "place": "공공장소",
+        "text": "경기도 한빛시 새솔동 5 공원에 누가 타이어를 버렸어요."
+      },
+      "expected": {
+        "result.confidence": "확정"
+      },
+      "passed": true,
+      "key": "b5706241",
+      "error": null,
+      "card_sha256": "c72e9edb3cf1df1229e6d52796280abed67183b25c861b8ae696dd225c2536d8"
+    },
+    {
+      "id": "N8",
+      "question": "경기도 한빛시 새솔로 15 앞 도로의 보도블록이 들떠 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 새솔로 15",
+        "place": "도로",
+        "text": "경기도 한빛시 새솔로 15 앞 도로의 보도블록이 들떠 있어요."
+      },
+      "expected": {
+        "result.confidence": "확인 필요"
+      },
+      "passed": true,
+      "key": "fe9448ec",
+      "error": null,
+      "card_sha256": "9e622a726d3a07b3b94d210004d156ed9743a8f0c9d53f5c8547a225e19a89c7"
+    },
+    {
+      "id": "R1",
+      "question": "경기도 한빛시 솔내면 34 앞 도로가 파였어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"문의하신 구간은 일반국도로 우리 시에서 관리하지 않습니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 솔내면 34",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "문의하신 구간은 일반국도로 우리 시에서 관리하지 않습니다.",
+          "quote": "일반국도로",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "claimed": {
+            "road": "국도"
+          }
+        }
+      },
+      "expected": {
+        "result.action": "이송요청"
+      },
+      "passed": true,
+      "key": "82c68a70",
+      "error": null,
+      "card_sha256": "6e2b522aca70113cea5313468ba01e4635ed0739900603bb721b27e5691194d9"
+    },
+    {
+      "id": "R2",
+      "question": "경기도 한빛시 솔내면 34 앞 도로가 파였어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"해당 구간은 지방도로서 도에서 관리하는 도로입니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 솔내면 34",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "해당 구간은 지방도로서 도에서 관리하는 도로입니다.",
+          "quote": "도에서 관리하는",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "claimed": {
+            "road": "지방도"
+          }
+        }
+      },
+      "expected": {
+        "result.action": "이송요청"
+      },
+      "passed": true,
+      "key": "afcefa5f",
+      "error": null,
+      "card_sha256": "0bcd75bc880e609b0035a287eb5a0743fe7076b9b97767a89d02c0c2dc350db2"
+    },
+    {
+      "id": "R3",
+      "question": "경기도 한빛시 새솔동 12 아파트 단지 안 가로등이 고장 났어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"아파트 단지 내 시설은 관리사무소에서 관리하여야 합니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "가로등",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "단지안"
+        },
+        "reply": {
+          "reply_text": "아파트 단지 내 시설은 관리사무소에서 관리하여야 합니다.",
+          "quote": "관리사무소에서 관리",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "이송요청"
+      },
+      "passed": true,
+      "key": "cb1fbe0f",
+      "error": null,
+      "card_sha256": "1ae79101f4402b8d5a55fe5150d16fdb50f20a7f93475b8acf2dd8e6957c2c3e"
+    },
+    {
+      "id": "R4",
+      "question": "경기도 한빛시 새솔동 12 앞 도로의 보도블록이 깨졌어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"해당 노선은 우회국도로 국토관리사무소 관할입니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "해당 노선은 우회국도로 국토관리사무소 관할입니다.",
+          "quote": "우회국도로",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "claimed": {
+            "road": "국도예외"
+          }
+        }
+      },
+      "expected": {
+        "result.action": "이송요청"
+      },
+      "passed": true,
+      "key": "e83cc610",
+      "error": null,
+      "card_sha256": "22d30bd067f074144c45548b4e6f61ec00f3c8604f20cad5c49e5c7f39dd5ed5"
+    },
+    {
+      "id": "R5",
+      "question": "경기도 한빛시 새솔동 12 앞 도로의 보도블록이 깨졌어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"해당 도로는 시도이나 우리 시 업무가 아니오니 도청에 문의 바랍니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "해당 도로는 시도이나 우리 시 업무가 아니오니 도청에 문의 바랍니다.",
+          "quote": "우리 시 업무가 아니오니",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "claimed": {
+            "road": "시군구도"
+          }
+        }
+      },
+      "expected": {
+        "result.action": "재검토요청"
+      },
+      "passed": true,
+      "key": "c2bbb7f0",
+      "error": null,
+      "card_sha256": "174232d8f80980dcac15419a9f108e329a6935a446df65ee75d13bc4cd673680"
+    },
+    {
+      "id": "R6",
+      "question": "경기도 한빛시 새솔동 12 앞 도로의 보도블록이 깨졌어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"국도에 관한 사항은 국토관리사무소로 문의하시기 바랍니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "국도에 관한 사항은 국토관리사무소로 문의하시기 바랍니다.",
+          "quote": "국토관리사무소로 문의",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "claimed": {
+            "road": "국도"
+          }
+        }
+      },
+      "expected": {
+        "result.action": "재검토요청"
+      },
+      "passed": true,
+      "key": "1260e7a7",
+      "error": null,
+      "card_sha256": "0e473e52f44cbf40f794da130e545785530c38876c70f7a05c3405540d45d32e"
+    },
+    {
+      "id": "R7",
+      "question": "경기도 한빛시 새솔동 12 앞 도로에 누가 폐기물을 버려 두었어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"도로에 버려진 폐기물은 저희 시청 업무가 아닙니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "방치폐기물",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "도로에 버려진 폐기물은 저희 시청 업무가 아닙니다.",
+          "quote": "저희 시청 업무가 아닙니다",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "재검토요청"
+      },
+      "passed": true,
+      "key": "32a6ea24",
+      "error": null,
+      "card_sha256": "ae53cbde2c1414494d7ae23e9ee18e573b1352d959de2b2854cf89b22fd5c1a2"
+    },
+    {
+      "id": "R8",
+      "question": "경기도 한빛시 솔내면 34 앞 도로의 보도블록이 깨졌어요. 국민신문고에 신고했더니 도청이 이렇게 답했어요. \"면 지역의 지방도는 시에서 담당하므로 도 소관이 아닙니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 솔내면 34",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "면 지역의 지방도는 시에서 담당하므로 도 소관이 아닙니다.",
+          "quote": "도 소관이 아닙니다",
+          "from_agency": "도청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "claimed": {
+            "road": "지방도"
+          }
+        }
+      },
+      "expected": {
+        "result.action": "재검토요청"
+      },
+      "passed": true,
+      "key": "3eaa0837",
+      "error": null,
+      "card_sha256": "73b4e378ea6d6fd02ba310838bf2e7bc01739d065bcdde311a555b4bf9e42854"
+    },
+    {
+      "id": "R9",
+      "question": "경기도 한빛시 새솔동 12 앞 도로의 보도블록이 깨졌어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"관련 내용을 검토 중에 있습니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "관련 내용을 검토 중에 있습니다.",
+          "quote": "검토 중",
+          "from_agency": "시청",
+          "disposition": "불명",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "되묻기"
+      },
+      "passed": true,
+      "key": "6216859c",
+      "error": null,
+      "card_sha256": "592198040085dd8f64b965ff4adab9668b9bc00846ab66bd3b2c841ff5e19fed"
+    },
+    {
+      "id": "R10",
+      "question": "경기도 한빛시 새솔동 12 앞 도로의 보도블록이 깨졌어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"현장 확인을 위해 사진을 첨부해 주시기 바랍니다.\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "현장 확인을 위해 사진을 첨부해 주시기 바랍니다.",
+          "quote": "사진을 첨부해",
+          "from_agency": "시청",
+          "disposition": "보류",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "보완문"
+      },
+      "passed": true,
+      "key": "6ed8df3e",
+      "error": null,
+      "card_sha256": "d01a03fd18a87eb183557da2a954bfd14ed20b0dc6059c74ddf106d73942497d"
+    },
+    {
+      "id": "R11",
+      "question": "경기도 한빛시 솔내면 34 앞 도로의 보도블록이 깨졌어요. 전화했더니 시청이 이렇게 답했어요. \"그건 저희가 하는 게 아니에요\" 이송했다는 말은 없었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 솔내면 34",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "그건 저희가 하는 게 아니에요",
+          "quote": "저희가 하는 게 아니에요",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전화"
+        }
+      },
+      "expected": {
+        "result.action": "서면접수"
+      },
+      "passed": true,
+      "key": "52fe5fb3",
+      "error": null,
+      "card_sha256": "ca846ebeeaa3a1a652e552e4e4c48bec962314c0e8cf6aa697e43141932b8732"
+    },
+    {
+      "id": "R12",
+      "question": "경기도 한빛시 솔내면 34 앞 도로의 보도블록이 깨졌어요. 국민신문고에 신고했더니 시청이 이렇게 답했어요. \"귀하의 민원은 경기도로 이송하였습니다.\"",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 솔내면 34",
+          "place": "도로"
+        },
+        "reply": {
+          "reply_text": "귀하의 민원은 경기도로 이송하였습니다.",
+          "quote": "경기도로 이송하였습니다",
+          "from_agency": "시청",
+          "disposition": "소관아님",
+          "transferred": true,
+          "channel": "전자",
+          "named_agency": "경기도"
+        }
+      },
+      "expected": {
+        "result.action": "이송확인"
+      },
+      "passed": true,
+      "key": "35fd1213",
+      "error": null,
+      "card_sha256": "0a603f46cc50b485ae2f31d2ec59032030c0e83029af33d959fdefff0e22aeac"
+    },
+    {
+      "id": "A1",
+      "question": "서울 주소인데 부산광역시청에서 자기 소관이 아니라고 했어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "서울특별시 다온구 하늘동 12",
+          "place": "도로",
+          "road": "국도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "부산광역시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "이송요청",
+        "result.send_to": "부산광역시청"
+      },
+      "passed": true,
+      "key": "30d67da8",
+      "error": null,
+      "card_sha256": "58d677facf203e3d6261f20ffafc6671430431778edf0936c76eef728651484c"
+    },
+    {
+      "id": "A2",
+      "question": "경기도 한빛시 도로인데 충청남도 한빛시청이 소관이 아니라고 했어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로",
+          "road": "지방도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "충청남도 한빛시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "이송요청",
+        "result.send_to": "충청남도 한빛시청"
+      },
+      "passed": true,
+      "key": "7072dd30",
+      "error": null,
+      "card_sha256": "ba8e7de1870b3fe7ced670a9573caaf33a21ed61629f4d2a54bf72d71dcc2d80"
+    },
+    {
+      "id": "A3",
+      "question": "아파트 단지 보도인데 한빛시설공단 관리실에서 소관이 아니래요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "단지안",
+          "road": "모름"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "한빛시설공단 관리실",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "이송요청",
+        "result.send_to": "한빛시설공단 관리실"
+      },
+      "passed": true,
+      "key": "eaa59f1a",
+      "error": null,
+      "card_sha256": "e1f508d4a074e8b03b93543b668d4b94404f8659a456ddf61daac75f7e5a55b4"
+    },
+    {
+      "id": "A4",
+      "question": "단지 보도인데 경기도청 시설관리실에서 자기 일이 아니래요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "단지안",
+          "road": "모름"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "경기도청 시설관리실",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "이송요청",
+        "result.send_to": "도지사"
+      },
+      "passed": true,
+      "key": "6d88c155",
+      "error": null,
+      "card_sha256": "891befed9143d5f528ded040d7d6d3e1acca89182c440703636806f9da758aed"
+    },
+    {
+      "id": "A5",
+      "question": "신호등을 한빛시청 경찰협력팀에 물으니 소관이 아니래요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "신호표지",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로",
+          "road": "모름"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "한빛시청 경찰협력팀",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "이송요청",
+        "result.send_to": "시장"
+      },
+      "passed": true,
+      "key": "ec45ad70",
+      "error": null,
+      "card_sha256": "be0ba7967439110d443caa058db4d2ff1335ca620b017e364fb5eec842e88092"
+    },
+    {
+      "id": "A6",
+      "question": "서울 도로를 서울특별시청에 물었는데 소관이 아니래요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "서울특별시 다온구 하늘동 12",
+          "place": "도로",
+          "road": "국도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "서울특별시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "재검토요청",
+        "result.send_to": "특별시장·광역시장"
+      },
+      "passed": true,
+      "key": "d7166abe",
+      "error": null,
+      "card_sha256": "d7f7be84212e9c11952733766e29d4a092d13a09941279f06b26a76b540cb5ca"
+    },
+    {
+      "id": "A7",
+      "question": "부산시청의 이전 거절 기록이 있어요. 국토부가 서울시청에 문의하라는데 이미 거절한 곳으로 보나요?",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "서울특별시 다온구 하늘동 12",
+          "place": "도로",
+          "road": "국도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "국토교통부",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "named_agency": "서울특별시청"
+        },
+        "history": [
+          {
+            "from_agency": "부산광역시청",
+            "disposition": "소관아님",
+            "transferred": true
+          }
+        ]
+      },
+      "expected": {
+        "result.action": "이송요청"
+      },
+      "passed": true,
+      "key": "a4b21bf7",
+      "error": null,
+      "card_sha256": "63c932d414c016bfe046480c4002cb86a4ed3fd6e5b93ddb175e62c4a71f2209"
+    },
+    {
+      "id": "A8",
+      "question": "시청에서 보수하겠습니다라고 답했어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로",
+          "road": "지방도"
+        },
+        "reply": {
+          "reply_text": "보수하겠습니다.",
+          "quote": "보수하겠습니다.",
+          "from_agency": "한빛시청",
+          "disposition": "처리",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "result.action": "기다림",
+        "no_draft": true
+      },
+      "passed": true,
+      "key": "a1c33bc4",
+      "error": null,
+      "card_sha256": "16fb6a2784990860a30d69d4192642490ce1df793664a018313fda5e0c9ca5c0"
+    },
+    {
+      "id": "A9",
+      "question": "새빛군청이 거절한 기록이 있는데 한빛시청이 가람군청에 문의하래요. 서로 같은 기관인가요?",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로",
+          "road": "지방도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "한빛시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "named_agency": "가람군청"
+        },
+        "history": [
+          {
+            "from_agency": "새빛군청",
+            "disposition": "소관아님",
+            "transferred": false
+          }
+        ]
+      },
+      "expected": {
+        "result.action": "재검토요청"
+      },
+      "passed": true,
+      "key": "a18849bd",
+      "error": null,
+      "card_sha256": "42ff94d692239f05ffb90806ea1facfcee368fb13764da9c2743e1030e8857eb"
+    },
+    {
+      "id": "A10",
+      "question": "새빛시청이 거절한 기록이 있는데 가람군청이 한빛시청에 문의하래요. 서로 같은 기관인가요?",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "충청남도 가람군 나루읍 12",
+          "place": "도로",
+          "road": "시군구도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "우리 기관 소관이 아닙니다.",
+          "from_agency": "가람군청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자",
+          "named_agency": "한빛시청"
+        },
+        "history": [
+          {
+            "from_agency": "새빛시청",
+            "disposition": "소관아님",
+            "transferred": false
+          }
+        ]
+      },
+      "expected": {
+        "result.action": "재검토요청"
+      },
+      "passed": true,
+      "key": "0b2f08fa",
+      "error": null,
+      "card_sha256": "6e8cc4dc08f68552b5742058572c68f4f6f406ed718bb26dd610eb7ec08c04a8"
+    },
+    {
+      "id": "E1",
+      "question": "도로에서 감전 위험이 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 새솔동 12",
+        "place": "도로",
+        "road": "지방도",
+        "text": "감전 위험이 있어요."
+      },
+      "expected": {
+        "result.confidence": "긴급",
+        "no_draft": true
+      },
+      "passed": true,
+      "key": "fbaee9ad",
+      "error": null,
+      "card_sha256": "a199bd5a4142a8bb43a66f1275ffaa1520738be32130db34c3c3625e6cd63a3b"
+    },
+    {
+      "id": "E2",
+      "question": "도로에서 불꽃 위험이 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 새솔동 12",
+        "place": "도로",
+        "road": "지방도",
+        "text": "불꽃 위험이 있어요."
+      },
+      "expected": {
+        "result.confidence": "긴급",
+        "no_draft": true
+      },
+      "passed": true,
+      "key": "9783ad6b",
+      "error": null,
+      "card_sha256": "df862efe0b891f3387176b1a425978b6db5116b213848ed9aa19c0495b7ef779"
+    },
+    {
+      "id": "E3",
+      "question": "도로에서 무너짐 위험이 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 새솔동 12",
+        "place": "도로",
+        "road": "지방도",
+        "text": "무너짐 위험이 있어요."
+      },
+      "expected": {
+        "result.confidence": "긴급",
+        "no_draft": true
+      },
+      "passed": true,
+      "key": "6c0ad222",
+      "error": null,
+      "card_sha256": "32e7c24c20ea59e233ff2ebe6b2251b30d62d3c6d36a874a01e0e16f8b4f9950"
+    },
+    {
+      "id": "E4",
+      "question": "도로에서 붕괴 위험이 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 새솔동 12",
+        "place": "도로",
+        "road": "지방도",
+        "text": "붕괴 위험이 있어요."
+      },
+      "expected": {
+        "result.confidence": "긴급",
+        "no_draft": true
+      },
+      "passed": true,
+      "key": "d6a7aa9f",
+      "error": null,
+      "card_sha256": "334678bb7fe7b43d63b8ae4f39cb00101cd91b366e08e76c799957e2ee6bc2bf"
+    },
+    {
+      "id": "E5",
+      "question": "도로에서 싱크홀 위험이 있어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 새솔동 12",
+        "place": "도로",
+        "road": "지방도",
+        "text": "싱크홀 위험이 있어요."
+      },
+      "expected": {
+        "result.confidence": "긴급",
+        "no_draft": true
+      },
+      "passed": true,
+      "key": "551108cf",
+      "error": null,
+      "card_sha256": "436073cc5be3af2957e5e548c1672d8cc0177c1b6a736f56d6a73111b80db2de"
+    },
+    {
+      "id": "B1",
+      "question": "회신은 정상인데 근거 문장에는 공백만 넣었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로",
+          "road": "지방도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": " \t\n",
+          "from_agency": "한빛시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "error": "QUOTE_NOT_FOUND"
+      },
+      "passed": true,
+      "key": null,
+      "error": "QUOTE_NOT_FOUND",
+      "card_sha256": null
+    },
+    {
+      "id": "B2",
+      "question": "회신과 인용이 모두 공백뿐이에요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로",
+          "road": "지방도"
+        },
+        "reply": {
+          "reply_text": " ",
+          "quote": " ",
+          "from_agency": "한빛시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "error": "BAD_INPUT"
+      },
+      "passed": true,
+      "key": null,
+      "error": "BAD_INPUT",
+      "card_sha256": null
+    },
+    {
+      "id": "B3",
+      "question": "전봇대 표찰의 회사 이름을 모르겠어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "전주통신주",
+        "address": "경기도 한빛시 새솔동 12",
+        "place": "도로",
+        "road": "지방도",
+        "owner_tag": " \t"
+      },
+      "expected": {
+        "result.ask": [
+          "owner_tag"
+        ],
+        "result.confidence": "확인 필요"
+      },
+      "passed": true,
+      "key": "3cb64c27",
+      "error": null,
+      "card_sha256": "b6f15070b38312c598b101d76beceb8db5d987063582aa52a0fa68517049aab7"
+    },
+    {
+      "id": "B4",
+      "question": "기장군 철마면 도로가 파였어요. 상위 지역은 모르겠어요.",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "기장군 철마면 12",
+        "place": "도로",
+        "road": "모름"
+      },
+      "expected": {
+        "result.region": "모름",
+        "result.confidence": "확인 필요"
+      },
+      "passed": true,
+      "key": "fe9448ec",
+      "error": null,
+      "card_sha256": "9e622a726d3a07b3b94d210004d156ed9743a8f0c9d53f5c8547a225e19a89c7"
+    },
+    {
+      "id": "B5",
+      "question": "지원하지 않는 시설인 다리에 대해 요청하면 어떻게 되나요?",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "다리"
+      },
+      "expected": {
+        "error": "BAD_ENUM"
+      },
+      "passed": true,
+      "key": null,
+      "error": "BAD_ENUM",
+      "card_sha256": null
+    },
+    {
+      "id": "B6",
+      "question": "회신에 없는 문장을 근거로 넣었어요.",
+      "tool": "judge_reply",
+      "arguments": {
+        "facts": {
+          "facility": "보도도로",
+          "address": "경기도 한빛시 새솔동 12",
+          "place": "도로",
+          "road": "지방도"
+        },
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "quote": "시청에서 관리합니다.",
+          "from_agency": "한빛시청",
+          "disposition": "소관아님",
+          "transferred": false,
+          "channel": "전자"
+        }
+      },
+      "expected": {
+        "error": "QUOTE_NOT_FOUND"
+      },
+      "passed": true,
+      "key": null,
+      "error": "QUOTE_NOT_FOUND",
+      "card_sha256": null
+    },
+    {
+      "id": "B7",
+      "question": "전화번호와 주민번호 형식이 들어 있는 초안도 가려 주나요?",
+      "tool": "route_report",
+      "arguments": {
+        "facility": "보도도로",
+        "address": "경기도 한빛시 새솔동 12",
+        "place": "도로",
+        "road": "지방도",
+        "text": "연락 정보: 0212345678, 0311234567, 07012345678, 010 - 1234 - 5678, 000101 - 1234567"
+      },
+      "expected": {
+        "hidden": [
+          "0212345678",
+          "0311234567",
+          "07012345678",
+          "010 - 1234 - 5678",
+          "000101 - 1234567"
+        ]
+      },
+      "passed": true,
+      "key": "209f3766",
+      "error": null,
+      "card_sha256": "ffb06b3098130c01cbcace9c1a010e4cf5d216b9fa1782933851acd2317c6383"
+    }
+  ]
+}

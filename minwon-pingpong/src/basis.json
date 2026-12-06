@@ -1,39 +1,47 @@
 {
-  "checked": "2026-12-01",
+  "checked": "2026-12-06",
   "laws": {
     "도로법": {
       "effective": "2026.9.18",
-      "number": "법률 제21480호"
+      "number": "법률 제21480호",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=284465&efYd=20260918"
     },
     "도로법 시행령": {
       "effective": "2026.9.18",
-      "number": "대통령령 제36587호"
+      "number": "대통령령 제36587호",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=288871&efYd=20260918"
     },
     "도로교통법": {
-      "effective": "2026.10.13",
-      "number": "법률 제22067호"
+      "effective": "2026.12.3",
+      "number": "법률 제21728호",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=286419&efYd=20261203"
     },
     "도로교통법 시행령": {
-      "effective": "2026.10.2",
-      "number": "대통령령 제36728호"
+      "effective": "2026.12.3",
+      "number": "대통령령 제36881호",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=292037&efYd=20261203"
     },
     "공동주택관리법": {
       "effective": "2026.7.1",
-      "number": "법률 제21447호"
+      "number": "법률 제21447호",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=284009&efYd=20260701"
     },
     "폐기물관리법": {
       "effective": "2026.11.12",
-      "number": "법률 제21129호"
+      "number": "법률 제21129호",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=279797&efYd=20261112"
     },
     "민원처리법": {
-      "effective": "2022.7.12",
-      "number": "법률 제18748호",
-      "full_name": "민원 처리에 관한 법률"
+      "effective": "2026.12.3",
+      "number": "법률 제21728호",
+      "full_name": "민원 처리에 관한 법률",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=286421&efYd=20261203"
     },
     "민원처리법 시행령": {
       "effective": "2026.5.6",
       "number": "대통령령 제36296호",
-      "full_name": "민원 처리에 관한 법률 시행령"
+      "full_name": "민원 처리에 관한 법률 시행령",
+      "source_url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=285815&efYd=20260506"
     }
   },
   "text": {

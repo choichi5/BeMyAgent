@@ -1,7 +1,6 @@
 // 서버가 만든 카드(markdown)를 Astryx 컴포넌트로 그린다. 글자는 React가 그대로 넣으므로 회신 속 태그는 실행되지 않는다.
 // 순서: 다음 행동 → 복사할 글 → 주의 → 근거·기록·조건(접는 목록)
 import {useState} from 'react';
-import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -12,9 +11,10 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Link} from '@astryxdesign/core/Link';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {Text} from '@astryxdesign/core/Text';
+import {StatusDot} from '@astryxdesign/core/StatusDot';
+import {isOfficialUrl} from './data.js';
 
-const LAW = 'https://www.law.go.kr/';
-const CONFIDENCE = {'확정': 'success', '유력': 'info', '확인 필요': 'warning', '긴급': 'error'};
+const CONFIDENCE = {'확정': 'success', '유력': 'accent', '확인 필요': 'warning', '긴급': 'error'};
 
 /** 카드의 줄 머리(##, **, -, >, |, ⚠️, `)로 블록을 나눈다. render.py의 형식과 함께 바꾼다. */
 export function parseCard(markdown) {
@@ -39,7 +39,7 @@ export function parseCard(markdown) {
     } else if (line.startsWith('- ')) blocks.push({type: 'list', items: take('- ').map(x => x.slice(2))});
     else if (line.startsWith('⚠️ ')) blocks.push({type: 'warn', text: line.slice(3)});
     else if (line.startsWith('`')) blocks.push({type: 'key', text: line.replaceAll('`', '')});
-    else if (line.startsWith(LAW)) blocks.push({type: 'link', href: line});
+    else if (isOfficialUrl(line)) blocks.push({type: 'link', href: line});
     else if (line.trim()) blocks.push({type: 'text', text: line.replaceAll('**', '')});
   }
   return blocks;
@@ -69,6 +69,7 @@ export function sections(blocks) {
 export function spoken({out, tag}) {
   if (out.reply) return `AI 질문. ${out.reply}`;
   const {title, to} = sections(parseCard(out.display_markdown));
+  if (out.result?.kind === 'petition') return [title, out.result.action, out.result.recipient].filter(Boolean).join(', ');
   return [tag, title, to && `보낼 곳 ${to}`].filter(Boolean).join(', ');
 }
 
@@ -140,7 +141,8 @@ export function Markdown({markdown}) {
       {parseCard(markdown).map((b, i) => {
         if (b.type === 'title') return <Heading key={i} level={2}>{b.text}</Heading>;
         if (b.type === 'label') return <Heading key={i} level={4}>{b.text}</Heading>;
-        if (b.type === 'link') return <Link key={i} href={b.href} isExternalLink>국가법령정보센터 원문</Link>;
+        if (b.type === 'link') return <Link key={i} href={b.href} isExternalLink newTabLabel="(새 탭)">
+          {new URL(b.href).hostname === 'www.law.go.kr' ? '국가법령정보센터 원문' : '공식 접수 경로'}</Link>;
         if (b.type === 'list') return <Lines key={i} items={b.items} />;
         return <Text key={i} display="block">{b.text}</Text>;
       })}
@@ -148,10 +150,57 @@ export function Markdown({markdown}) {
   );
 }
 
+function PetitionCard({out, onEdit}) {
+  const {result} = out;
+  const s = sections(parseCard(out.display_markdown));
+  const isUrgent = result.stage === 'urgent';
+  const channels = (result.channels || []).filter(channel => isOfficialUrl(channel.url));
+  const history = [...(result.history || []), ...(result.reply ? [result.reply] : [])];
+  return <Card padding={5}>
+    <VStack gap={4} data-testid="card">
+      <VStack gap={2}>
+        <Text type="label" color={isUrgent ? 'primary' : 'accent'}>생활민원 · 접수 준비</Text>
+        <Heading level={2}>{s.title}</Heading>
+        <Text type="large" weight="bold">다음 행동 · {result.action}</Text>
+        {result.recipient && <Text>보낼 곳 · <Text weight="bold">{result.recipient}</Text> (회신에 적힌 기관)</Text>}
+      </VStack>
+      {isUrgent ? result.notes.map((note, i) => <Banner key={i} status="error" title={note} />) : <>
+        {channels.length > 0 && <VStack gap={2}>
+          <Heading level={3}>공식 접수 경로</Heading>
+          <HStack gap={3} wrap="wrap">
+            {channels.map(channel => <Link key={channel.url} href={channel.url} isExternalLink newTabLabel="(새 탭)">
+              {channel.name}</Link>)}
+          </HStack>
+        </VStack>}
+        {result.ask?.length > 0 && <VStack gap={2}>
+          <Heading level={3}>추가 정보</Heading>
+          <Lines items={result.ask} />
+          {onEdit && <HStack><Button label="입력하러 가기" onClick={onEdit} /></HStack>}
+        </VStack>}
+        {result.draft && <Draft lines={result.draft.split('\n')} />}
+        <VStack gap={2}>
+          <Heading level={3}>확인할 점</Heading>
+          <Lines items={result.notes} />
+        </VStack>
+        {history.length > 0 && <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">회신 기록 {history.length}</Text>}>
+          <List density="compact" hasDividers>
+            {history.map((step, i) => <ListItem key={i} align="start"
+              label={<Text weight="semibold">{i + 1}. {step.from_agency} · {step.disposition}{step.transferred && ` · 이송: ${step.named_agency || '기관 확인 필요'}`}</Text>}
+              description={<Text type="supporting" color="secondary">{step.quote}</Text>} />)}
+          </List>
+        </Collapsible>}
+      </>}
+      <Divider />
+      <Text type="code" color="secondary">{s.key}</Text>
+    </VStack>
+  </Card>;
+}
+
 export default function ResultCard({out, tag, onEdit, loadBasis}) {
   const [basis, setBasis] = useState(null);
   const [isOpen, setOpen] = useState(false);
   const [failed, setFailed] = useState('');
+  if (out.result.kind === 'petition') return <PetitionCard out={out} onEdit={onEdit} />;
   const s = sections(parseCard(out.display_markdown));
   const ids = [...new Set(out.result.basis || (out.result.candidates || []).map(c => c.basis))];
   const isEmergency = s.title === '긴급 안내';
@@ -167,7 +216,7 @@ export default function ResultCard({out, tag, onEdit, loadBasis}) {
       <VStack gap={4} data-testid="card">
         {tag && (
           <HStack gap={2} wrap="wrap" vAlign="center">
-            <Badge label={tag} />
+            <Text weight="semibold" color="accent">{tag}</Text>
             {/* 비교에서는 재현키만 짧게 위에 둔다 */}
             <Text type="code" color="secondary">{s.key.split(' · ').at(-1)}</Text>
           </HStack>
@@ -177,7 +226,10 @@ export default function ResultCard({out, tag, onEdit, loadBasis}) {
           <HStack gap={2} wrap="wrap" vAlign="center">
             <Text type="supporting" color="secondary">보낼 곳</Text>
             <Text type="large" weight="bold">{s.to}</Text>
-            <Badge label={s.confidence} variant={CONFIDENCE[s.confidence] || 'neutral'} />
+          </HStack>
+          <HStack gap={2} vAlign="center">
+            <StatusDot label="관리 후보 판단" variant={CONFIDENCE[s.confidence] || 'neutral'} />
+            <Text type="supporting">관리 후보 판단 · {s.confidence}</Text>
           </HStack>
           {isEmergency
             ? s.reasons.map((r, i) => <Banner key={i} status="error" title={r} />)
@@ -211,7 +263,7 @@ export default function ResultCard({out, tag, onEdit, loadBasis}) {
         {isOpen && <Markdown markdown={basis} />}
         <Divider />
         <HStack gap={2} hAlign="between" vAlign="center" wrap="wrap">
-          {tag ? <span /> : key}
+          {!tag && key}
           {ids.length > 0 && <Button label={isOpen ? '조문 닫기' : '조문 원문'} variant="ghost" clickAction={toggle} />}
         </HStack>
         {failed && <Banner status="error" title="조회 실패" description={failed} />}

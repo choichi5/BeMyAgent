@@ -85,6 +85,19 @@ TOOLS = [
      "inputSchema": _schema({"basis_ids": {"type": "array", "items": {"type": "string"},
                                            "description": "카드에 적힌 조문 이름(예: 도로법 제23조제2항제3호) 또는 근거 ID"}},
                             ["basis_ids"])},
+    {"name": "prepare_petition", "description": "생활민원 전반의 공식 접수 경로와 제출할 글, 기관 회신 후속 요청을 준비한다. 법적 소관·위법 여부를 판정하지 않는다. 기존 시설 5종의 관리 기준 판정은 route_report·judge_reply를 쓴다." + SHOW,
+     "inputSchema": _schema({"text": _s("관찰한 상황 그대로. 여러 문제가 있으면 모두 보존"),
+                             "address": _s("주민이 말한 위치 그대로. 모르면 생략. 서울 여부도 추측하지 않음"),
+                             "occurred_at": _s("발생하거나 확인한 때. 말한 경우에만 입력"),
+                             "requested_action": _s("주민이 원하는 조치. 말한 경우에만 입력"),
+                             "immediate_danger": {"type": "boolean", "default": False,
+                                                  "description": "주민이 현재 인명 위험·화재·붕괴 등을 명시한 경우만 true. 쓰러진 나무 등 대상만으로 추측하지 않음"},
+                             "reply": _schema({**STEP, "reply_text": REPLY["reply_text"],
+                                               "quote": _s("원문 인용 권장. 넣을 때는 원문에서 글자 그대로 복사. 생략하면 회신 전체를 인용하며 빈 문자열은 거절")},
+                                              ["reply_text", "from_agency", "disposition", "transferred"]),
+                             "history": {"type": "array", "maxItems": 20, "description": "이번 회신보다 앞선 기록. 최신 회신은 reply에 입력",
+                                         "items": _schema({**STEP, "quote": REPLY["quote"]}, ["from_agency", "disposition", "transferred"])}},
+                            ["text"])},
 ]
 
 
@@ -114,7 +127,7 @@ def rpc(msg):
             reply["error"] = {"code": -32602, "message": "protocolVersion must be a non-empty string"}
         else:
             reply["result"] = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
-                               "serverInfo": {"name": "minwon-pingpong", "version": "0.1.0"}}
+                               "serverInfo": {"name": "minwon-pingpong", "version": "0.2.0"}}
     elif method == "ping":
         reply["result"] = {}
     elif method == "tools/list":

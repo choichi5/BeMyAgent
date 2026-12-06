@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: "24"
       - name: 화면 빌드 확인
-        run: cd ui && npm ci --ignore-scripts && npx vite build --outDir "$RUNNER_TEMP/web"
+        run: cd ui && npm ci --ignore-scripts && node --test src/petition.test.js && npx vite build --outDir "$RUNNER_TEMP/web"
       - name: 컨테이너 빌드
         run: docker build -f src/Dockerfile -t minwon .
       - name: 컨테이너 실행 점검
@@ -71,7 +71,7 @@ jobs:
               'clientInfo': {'name': 'ci', 'version': '1'}}})
           assert init['result']['protocolVersion'] == '2025-06-18'
           tools = call('/mcp', {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'})
-          assert {t['name'] for t in tools['result']['tools']} == {'route_report', 'judge_reply', 'get_basis'}
+          assert {t['name'] for t in tools['result']['tools']} == {'route_report', 'judge_reply', 'get_basis', 'prepare_petition'}
           card = call('/mcp', {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call',
               'params': {'name': 'route_report', 'arguments': {'facility': '보도도로',
               'address': '경기도 한빛시 새솔동 12', 'place': '도로', 'text': '보도블록이 깨졌어요'}}})
@@ -79,6 +79,13 @@ jobs:
           assert result['isError'] is False
           assert result['structuredContent']['key'] == 'a9a0e55a'
           assert result['content'][0]['text'] == result['structuredContent']['display_markdown']
+          petition = call('/mcp', {'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call',
+              'params': {'name': 'prepare_petition', 'arguments': {
+              'text': '서울용두동에 가로수가 쓰러져있어', 'address': '서울 용두동'}}})['result']
+          assert petition['isError'] is False
+          assert petition['structuredContent']['result']['kind'] == 'petition'
+          assert petition['structuredContent']['result']['draft']
+          assert petition['content'][0]['text'] == petition['structuredContent']['display_markdown']
           print('표준 라이브러리 MCP 컨테이너 통과')
           PY
       - name: MCP 컨테이너 로그

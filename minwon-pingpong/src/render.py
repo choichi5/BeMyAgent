@@ -76,7 +76,7 @@ def basis_entry(i):
     info = DATA["laws"].get(law, {})
     return {"id": i, "name": name, "effective": info.get("effective"), "number": info.get("number"),
             "checked": DATA["checked"] if law else None, "text": DATA["text"].get(i),
-            "url": "https://www.law.go.kr/법령/" + urlquote(info.get("full_name", law).replace(" ", "")) if law else None}
+            "url": (info.get("source_url") or "https://www.law.go.kr/법령/" + urlquote(info.get("full_name", law).replace(" ", ""))) if law else None}
 
 
 def _laws(ids):

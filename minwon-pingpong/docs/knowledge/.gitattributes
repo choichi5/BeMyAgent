@@ -1,0 +1,3 @@
+# 원본 응답과 TXT 사본의 SHA-256이 운영체제에 따라 달라지지 않게 보존한다.
+official/2026-12-06/*.html -text
+laws-0.2.0/*.txt -text

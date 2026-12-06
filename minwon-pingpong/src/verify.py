@@ -275,7 +275,8 @@ for version in ("2099-01-01", 123, None, "", []):
     else:
         check(out.get("error", {}).get("code") == -32602, f"잘못된 protocolVersion 거부: {version!r}")
 check(server.rpc({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None, "initialized 알림")
-check(len(server.rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]) == 3, "tools/list")
+check({t["name"] for t in server.rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]}
+      == {"route_report", "judge_reply", "get_basis", "prepare_petition"}, "tools/list")
 
 print(f"규칙표 {cells}칸 · 이름 {names}개 · 조합 {count}건 · 무작위 {runs}건(판정 {judged}건)")
 for p in problems:

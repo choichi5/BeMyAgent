@@ -55,7 +55,7 @@ init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
 assert http("/mcp", init)[1]["result"]["protocolVersion"] == server.PROTOCOL
 assert http("/mcp", {"jsonrpc": "2.0", "method": "notifications/initialized"}, headers) == (202, None)
 listing = {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
-assert len(http("/mcp", listing, headers)[1]["result"]["tools"]) == 3
+assert {t["name"] for t in http("/mcp", listing, headers)[1]["result"]["tools"]} == {"route_report", "judge_reply", "get_basis", "prepare_petition"}
 assert http("/mcp", listing, {**headers, "MCP-Protocol-Version": "2099-01-01"})[0] == 400
 for tool, args, key, words in CASES:
     status, out = http("/api/" + tool, args)

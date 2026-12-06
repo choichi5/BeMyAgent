@@ -2,6 +2,8 @@
 
 Project-specific guidance for AI coding agents.
 
+설치한 프로젝트 스킬: [Astryx](agent-skills/astryx-project/SKILL.md). UI 수정 전 읽는다.
+
 <!-- ASTRYX:START -->
 Astryx v0.7.17 · 174 components
 CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
