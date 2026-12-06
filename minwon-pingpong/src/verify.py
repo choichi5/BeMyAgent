@@ -88,7 +88,8 @@ for region, table in NAMES.items():
 names = sum(map(len, NAMES.values()))
 # 주소와 맞춰 보는 경우: 경기도 광주시는 시장이고, 다른 시·군·구의 이름은 우리 지역 이름으로 바꾸지 않는다
 for name, region, address, want in [
-    ("광주시청", "시_동", "경기도 광주시 경안동 1", MAYOR), ("광주광역시청", "시_동", "경기도 광주시 경안동 1", METRO),
+    # 경기도 광주시와 광주광역시는 서로 다른 지역이다 (design §2.1).
+    ("광주시청", "시_동", "경기도 광주시 경안동 1", MAYOR), ("광주광역시청", "시_동", "경기도 광주시 경안동 1", "광주광역시청"),
     ("서해시청", "시_동", ADDRESS["시_동"], "서해시청"), ("바다군수", "군", ADDRESS["군"], "바다군수"),
     ("한빛시청", "시_동", ADDRESS["시_동"], MAYOR), ("수원특례시청", "시_동", "경기도 수원시 장안동 1", MAYOR),
     ("우리시청", "시_동", ADDRESS["시_동"], MAYOR), ("서해시청", "시_동", "", MAYOR),
@@ -100,6 +101,68 @@ for name, region, address, want in [
 ]:
     got = service.agency(name, region, address)[0]
     check(got == want, f"이름 '{name}'({address}): {got} ≠ {want}")
+
+# 다른 지역이나 부서의 부분 글자가 같은 기관으로 합쳐지지 않는다.
+for name, region, address, want, known in [
+    ("부산광역시청", "특광역시_동", ADDRESS["특광역시_동"], "부산광역시청", False),
+    ("부산시청", "특광역시_동", ADDRESS["특광역시_동"], "부산시청", False),
+    ("부산광역시 다온구청", "특광역시_동", ADDRESS["특광역시_동"], "부산광역시 다온구청", False),
+    ("서울시청", "특광역시_동", ADDRESS["특광역시_동"], METRO, True),
+    ("서울특별시 다온구청", "특광역시_동", ADDRESS["특광역시_동"], "구청장", True),
+    ("충청남도 한빛시청", "시_동", D, "충청남도 한빛시청", False),
+    ("충남 한빛시청 도로과", "시_동", D, "충남 한빛시청 도로과", False),
+    ("경기도 서해시 다온구청", "시_동", "경기도 한빛시 다온구 하늘동 1", "경기도 서해시 다온구청", False),
+    ("경기도 한빛시청 도로과", "시_동", D, MAYOR, True),
+    ("한빛시설공단 관리실", "시_동", D, "한빛시설공단 관리실", False),
+    ("한빛시설공단관리실", "시_동", D, "한빛시설공단관리실", False),
+    ("경기도청 시설관리실", "시_동", D, GOV, True),
+    ("경기도 시설관리실", "시_동", D, GOV, True),
+    ("한빛시 시설관리실", "시_동", D, MAYOR, True),
+    ("한빛시청 경찰협력팀", "시_동", D, MAYOR, True),
+    ("한빛시 자치경찰과", "시_동", D, MAYOR, True),
+    ("한빛시청경찰협력팀", "시_동", D, "한빛시청경찰협력팀", False),
+    ("서울특별시 경찰청", "특광역시_동", ADDRESS["특광역시_동"], service.PTL, True),
+    ("새솔1단지 관리실", "시_동", D, service.APT, True),
+    ("경기도 한빛시 새솔동 새솔아파트 관리사무소", "시_동", D, service.APT, True),
+    ("한빛시청", "특광역시_동", ADDRESS["특광역시_동"], "한빛시청", False),
+    ("부산광역시청", "시_동", "한빛시 새솔동 12", "부산광역시청", False),
+    ("가람군청", "시_동", D, "가람군청", False),
+    ("한빛시청", "군", ADDRESS["군"], "한빛시청", False),
+]:
+    got = service.agency(name, region, address)
+    check(got == (want, known), f"소속 보존 '{name}'({address}): {got} ≠ {(want, known)}")
+
+no_reply = dict(reply_text="우리 기관 소관이 아닙니다.", quote="우리 기관 소관이 아닙니다.",
+                disposition="소관아님", transferred=False, channel="전자")
+metro_facts = dict(facility="보도도로", address=ADDRESS["특광역시_동"], place="도로", road="국도")
+for name, facts in [
+    ("부산광역시청", metro_facts),
+    ("충청남도 한빛시청", dict(facility="보도도로", address=D, place="도로", road="지방도")),
+    ("한빛시설공단 관리실", dict(facility="보도도로", address=D, place="단지안", road="모름")),
+    ("경기도청 시설관리실", dict(facility="보도도로", address=D, place="단지안", road="모름")),
+]:
+    out = service.call("judge_reply", {"facts": facts, "reply": {**no_reply, "from_agency": name}})
+    check(out["result"]["action"] == "이송요청", f"다른 소속에 재검토를 요구함: {name} {out['result']['action']}")
+
+# 지목 기관과 이전 회신 기관도 구별해야 잘못된 왕복 조정 요청이 생기지 않는다.
+for previous, named in [("서울특별시청", "부산광역시청"), ("부산광역시청", "서울특별시청")]:
+    out = service.call("judge_reply", {
+        "facts": metro_facts, "reply": {**no_reply, "from_agency": "도청", "named_agency": named},
+        "history": [dict(from_agency=previous, disposition="소관아님", transferred=False)]})
+    check(out["result"]["action"] == "이송요청", f"다른 광역시를 왕복 기록으로 합침: {previous} / {named}")
+    if previous == "부산광역시청":
+        check(previous in out["result"]["said_no"], "이전 회신의 다른 지역 기관명 소실")
+
+for address, road, me, previous, named in [
+    (D, "지방도", "한빛시청", "새빛군청", "가람군청"),
+    (ADDRESS["군"], "시군구도", "가람군청", "새빛시청", "한빛시청"),
+]:
+    out = service.call("judge_reply", {
+        "facts": dict(facility="보도도로", address=address, place="도로", road=road),
+        "reply": {**no_reply, "from_agency": me, "named_agency": named},
+        "history": [dict(from_agency=previous, disposition="소관아님", transferred=False)]})
+    check(out["result"]["action"] == "재검토요청", f"다른 시·군을 왕복 기록으로 합침: {previous} / {named}")
+    check(previous in out["result"]["said_no"], f"이전 회신의 다른 시·군 이름 소실: {previous}")
 
 # ── 4. 주소를 조금 다르게 적어도 같은 지역 ───────────
 for a in ("경기도 한빛시 새솔동, 12", "경기도 한빛시 새솔동12", "경기도 한빛시 새솔로 12 (새솔동)", "한빛시 새솔동 12번지"):

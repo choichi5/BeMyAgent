@@ -52,10 +52,16 @@ assert judge_reply(walk(DONG), city(disposition="보류"))["action"] == "보완�
 assert judge_reply(walk(DONG), city(disposition="불명"))["action"] == "되묻기"
 
 for a, want in {DONG: "시_동", MYEON: "시_읍면", "충청남도 가람군 나루읍": "군", "서울특별시 다온구 하늘1동": "특광역시_동",
+                "기장군 철마면": "모름", "홍천군 홍천읍": "모름",
                 "경기도 한빛시 달빛구 별내동": "시_동", "인천광역시 바다군 섬면": "특광역시_읍면", "부산 다온구 하늘동": "특광역시_동",
                 "강원특별자치도 푸른시 물빛동": "특별자치", "경기도 한빛시 새솔로 12": "모름", "": "모름",
                 "경기도 광주시 새솔동": "시_동"}.items():
     assert region_of(a) == want, (a, region_of(a), want)
+
+# 상위 시·도를 생략한 군은 광역시·특별자치도 소속일 수 있어 일반 도의 군으로 확정하지 않는다.
+for a in ("기장군 철마면", "홍천군 홍천읍"):
+    result = route(walk(a, road="국지도"))
+    assert result["confidence"] == "확인 필요" and result["ask"] == ["region"]
 
 n = 0  # 어떤 조합도 예외 없이 후보나 질문을 낸다
 for fac in ("가로등", "보도도로", "신호표지", "전주통신주", "방치폐기물"):

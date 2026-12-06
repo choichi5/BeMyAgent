@@ -48,6 +48,20 @@ def _province(word):
     return PROVINCE.get(re.sub(r"(특별자치)?도(청|지사)?$", "", word))
 
 
+def _jurisdiction(word, region):
+    """기관과 주소에 명시된 지역만 대조한다. 부서 이름에서 지역을 추측하지 않는다."""
+    province = _province(word)
+    if province:
+        return "시도", province
+    stem = re.sub(r"(특별시|광역시|시)(청|장)?$", "", word)
+    if stem in METRO_SHORT and not (stem == "광주" and region.startswith("시_") and "광역시" not in word):
+        return "시도", stem
+    match = re.fullmatch(r"([가-힣]*?)(?:특례)?(시|군|구)(?:청장|청|장|수)?", word)
+    if match and match[1] not in ("", "우리", "해당", "관할", "담당"):
+        return match[2], match[1]
+    return None
+
+
 def agency(name, region, address=""):
     """회신에 적힌 이름 → (규칙 이름, 알아봤는가). design §2.1"""
     s = name.replace(" ", "")
@@ -55,13 +69,26 @@ def agency(name, region, address=""):
         return s, True
     text = re.sub(r"[()]", " ", name)
     s = text.replace(" ", "")
-    for words, canon in ((("국토교통부", "국토부", "국토관리사무", "국토관리청"), MOLIT), (("관리사무", "관리주체", "관리실"), APT),
-                         (("경찰청",), PTL), (("경찰",), PS)):
-        # '시청 도로관리실', '공원관리사무소'는 아파트 관리사무소가 아니다
-        if any(w in s for w in words) and not (canon == APT and re.search(r"[시군구]청|도로|공원|하천", s)):
-            return canon, True
-    if re.search(r"(공단|공사)(\s|$)", text):
+    here = dict(area for word in address.split()[:3] if (area := _jurisdiction(word, region)))
+    named = [area for word in text.split() if (area := _jurisdiction(word, region))]
+    for kind, value in named:
+        if ((kind in here and value != here[kind])
+                or (kind == "군" and "시" in here) or (kind == "시" and "군" in here)
+                or (kind == "시" and region.startswith("특광역시"))
+                or (kind == "시도" and value in METRO_SHORT and region.startswith("시_"))):
+            return name.strip(), False
+    if re.search(r"(공단|공사)(\s|$|관리)", text):
         return name.strip(), False
+    # 명시된 시·군·구·도청의 부서가 '관리실', '경찰협력팀' 때문에 다른 기관으로 바뀌지 않는다.
+    if not re.search(r"시청|시장|군청|군수|구청|도청|도지사", s):
+        for pattern, canon in ((r"국토교통부|국토부|국토관리사무소|국토관리청", MOLIT),
+                               (r"관리사무소|관리사무실|관리주체|관리실", APT),
+                               (r"경찰청(?:장)?", PTL), (r"경찰서(?:장)?", PS)):
+            if canon == APT and (re.search(r"도로|공원|하천", s)
+                                 or (named and not re.search(r"아파트|공동주택|단지", s))):
+                continue
+            if any(re.search("(?:" + pattern + ")$", w) for w in text.split()):
+                return canon, True
     for w in reversed(text.split()):  # 뒤에 오는 말이 더 좁은 기관이다
         stem = re.sub(r"(특별시|광역시|시)(청|장)?$", "", w)
         gyeonggi_gwangju = stem == "광주" and region.startswith("시_")
@@ -74,10 +101,6 @@ def agency(name, region, address=""):
                     return name.strip(), False
                 return canon, True
         if w.endswith(("도청", "도지사")) or (w.endswith("도") and _province(w)):
-            named = next((p for token in text.split() if (p := _province(token))), None)
-            here = next((p for token in address.split() if (p := _province(token))), None)
-            if named and here and named != here:
-                return name.strip(), False
             return GOV, True
     return name.strip(), False
 
@@ -94,7 +117,7 @@ def _obj(v, name, allowed):
 
 def _str(d, k, limit=200, default=None):
     v = d.get(k)
-    if v is None or v == "":
+    if v is None or (isinstance(v, str) and not v.strip()):
         if default is None:
             raise ToolError("BAD_INPUT", f"{k}: 값이 필요합니다")
         return default

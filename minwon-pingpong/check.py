@@ -9,7 +9,7 @@ HERE = pathlib.Path(__file__).parent
 ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
 ENV.pop("LLM_CHAT", None)
 jobs = [("reference", "test_engine.py"), ("src", "smoke.py"), ("src", "verify.py"),
-        ("src", "test_builder_eval.py")]
+        ("src", "test_builder_eval.py"), ("src", "test_llm_eval.py")]
 if importlib.util.find_spec("anthropic"):
     jobs.append(("src", "test_agent.py"))
 else:

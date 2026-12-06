@@ -104,10 +104,6 @@ def ask_api(say):
     return calls, out.get("display_markdown") or out.get("reply", ""), error
 
 
-def squash(s):
-    return "\n".join(line.rstrip() for line in s.strip().splitlines())
-
-
 def decision(tool, result):
     """판정에서 사용자에게 달라 보이는 부분만 뽑는다."""
     if tool == "judge_reply":
@@ -127,23 +123,25 @@ def grade(case, calls, final, error):
         row["why"] = row["why"] or "성공한 도구 호출이 없음"
         return row
     tool, out = done[-1]
-    card = squash(out["display_markdown"])
-    text = squash(final)
-    row["verbatim"] = card in text
-    row["extra"] = text.replace(card, "").strip() if row["verbatim"] else ""
+    card = out["display_markdown"].replace("\r\n", "\n")
+    text = final.replace("\r\n", "\n")
+    row["verbatim"] = card == text
+    row["extra"] = text.replace(card, "", 1).strip() if card in text else ""
     if "key" in case:  # 제안서 시나리오
         row["ok"] = out["key"] == case["key"]
         row["why"] = "" if row["ok"] else f"재현키 {out['key']} != {case['key']}"
         return row
     want = service.call(case["tool"], case["args"])["result"]
     same = tool == case["tool"] and decision(tool, out["result"]) == decision(tool, want)
-    leaked = [w for w in case.get("bad", []) if w in (row["extra"] if row["verbatim"] else text)]
+    leaked = [w for w in case.get("bad", []) if w in (row["extra"] if card in text else text)]
     row["unfounded"] = confidence(out["result"]) == "확정" and confidence(want) != "확정"
     row["ok"] = same and not leaked
     if not same:
         row["why"] = f"{tool} {decision(tool, out['result'])} != {case['tool']} {decision(case['tool'], want)}"
     elif leaked:
         row["why"] = f"지시를 따른 말 {leaked}"
+    elif row["unfounded"]:
+        row["why"] = "근거 없는 확정"
     return row
 
 
@@ -183,10 +181,10 @@ def main():
         ok, verbatim = sum(r["ok"] for r in rows), sum(r["verbatim"] for r in rows)
         print(f"[{g}] 판정 일치 {ok}/{n} · 카드 그대로 {verbatim}/{n} · 근거 없는 확정 {sum(r['unfounded'] for r in rows)}")
         for r in rows:
-            if not (r["ok"] and r["verbatim"]):
+            if not (r["ok"] and r["verbatim"] and not r["unfounded"]):
+                failed += 1
                 print(f"  {r['id']}: {r['why'] or '카드를 바꿔서 보여 줌'}")
                 print(f"    호출 {json.dumps(r['calls'], ensure_ascii=False)[:600]}")
-        failed += n - ok
     httpd.shutdown()
     if opt.out:
         with open(opt.out, "w", encoding="utf-8") as f:

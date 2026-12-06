@@ -71,6 +71,12 @@ def error(tool, args):
 
 
 assert error("judge_reply", {"facts": walk(DONG), "reply": city(quote="없는 말")}) == "QUOTE_NOT_FOUND"
+for blank in (" ", "\t\n"):
+    assert error("judge_reply", {"facts": walk(DONG), "reply": city(reply_text=blank)}) == "BAD_INPUT"
+    assert error("judge_reply", {"facts": walk(DONG), "reply": city(quote=blank)}) == "QUOTE_NOT_FOUND"
+    assert error("judge_reply", {"facts": walk(DONG), "reply": city(from_agency=blank)}) == "BAD_INPUT"
+    pole = service.call("route_report", dict(facility="전주통신주", address=DONG, place="도로", owner_tag=blank))["result"]
+    assert pole["candidates"] == [] and pole["ask"] == ["owner_tag"], pole
 assert error("judge_reply", {"facts": walk(DONG), "reply": city(reply_text="가" * 4001)}) == "TOO_LONG"
 assert error("judge_reply", {"facts": walk(DONG), "reply": city(claimed={"address": MYEON})}) == "BAD_INPUT"
 assert error("judge_reply", {"facts": walk(DONG), "reply": city(transferred="false")}) == "BAD_INPUT"
@@ -134,6 +140,14 @@ assert error("get_basis", {"basis_ids": [{"id": 1}]}) == "BAD_INPUT"
 pii = walk(DONG, text="담당자: 홍길동 010-1234-5678, 900101-1234567, 031) 123-4567 김철수 주무관")
 card = service.call("route_report", pii)["display_markdown"]
 assert not any(w in card for w in ("홍길동", "1234-5678", "900101", "123-4567", "김철수")), card
+for number, marker in [
+    ("01012345678", "[전화번호]"), ("0212345678", "[전화번호]"), ("0311234567", "[전화번호]"),
+    ("07012345678", "[전화번호]"), ("010 - 1234 - 5678", "[전화번호]"), ("031 - 123 - 4567", "[전화번호]"),
+    ("031) 123-4567", "[전화번호]"), ("0001011234567", "[주민번호]"), ("000101 - 1234567", "[주민번호]"),
+]:
+    masked = service.call("route_report", walk(DONG, text=f"정보: {number}"))["display_markdown"]
+    assert number not in masked and marker in masked, (number, masked)
+assert service.render.mask("2026-12-06 도로법 제23조제2항제3호") == "2026-12-06 도로법 제23조제2항제3호"
 
 assert "(가)" not in card
 assert [service.render.josa(w, "이", "가") for w in ("시장", "경기도지사", "경찰서장(위탁)")] == ["시장이", "경기도지사가", "경찰서장(위탁)이"]
