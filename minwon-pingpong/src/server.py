@@ -71,21 +71,21 @@ STEP = {"from_agency": _s("답한 기관 이름. 적힌 그대로"), "dispositio
         "channel": _s("받은 방법. 전화로 들었으면 전화, 우편·공문이면 서면, 그 밖이거나 말하지 않았으면 전자", service.CHANNEL)}
 REPLY = {**STEP, "reply_text": _s("회신 원문 그대로"), "quote": _s("판단 근거 문장. 원문에서 글자 그대로 복사"),
          "claimed": _schema({"road": FACTS["road"], "place": FACTS["place"], "owner_tag": FACTS["owner_tag"]}, [])}
-SHOW = " 결과의 display_markdown은 앞뒤에 말을 덧붙이지 말고 그대로 보여 준다."
+SHOW = " Return display_markdown exactly as provided, with no added text."
 TOOLS = [
-    {"name": "route_report", "description": "시설 고장 신고를 보낼 기관 후보와 근거, 민원문 초안을 만든다." + SHOW,
+    {"name": "route_report", "description": "Find candidate agencies for a damaged facility and draft a complaint with the supporting legal provisions." + SHOW,
      "inputSchema": _schema(FACTS, ["facility"])},
-    {"name": "judge_reply", "description": "기관 회신이 관리 기준과 맞는지 보고 다음 행동과 보낼 글을 만든다." + SHOW,
+    {"name": "judge_reply", "description": "Check an agency's reply against facility management rules and draft the next request." + SHOW,
      "inputSchema": _schema({"facts": _schema(FACTS, ["facility"]),
                              "reply": _schema(REPLY, ["reply_text", "quote", "from_agency", "disposition", "transferred", "channel"]),
                              "history": {"type": "array", "description": "이번 회신보다 앞선 왕복 기록",
                                          "items": _schema({**STEP, "quote": REPLY["quote"]}, ["from_agency", "disposition", "transferred"])}},
                             ["facts", "reply"])},
-    {"name": "get_basis", "description": "근거 조문의 이름, 시행일, 문구, 원문 주소를 보여 준다." + SHOW,
+    {"name": "get_basis", "description": "Return the title, effective date, text, and official source URL for the cited legal provisions." + SHOW,
      "inputSchema": _schema({"basis_ids": {"type": "array", "items": {"type": "string"},
                                            "description": "카드에 적힌 조문 이름(예: 도로법 제23조제2항제3호) 또는 근거 ID"}},
                             ["basis_ids"])},
-    {"name": "prepare_petition", "description": "생활민원 전반의 공식 접수 경로와 제출할 글, 기관 회신 후속 요청을 준비한다. 법적 소관·위법 여부를 판정하지 않는다. 기존 시설 5종의 관리 기준 판정은 route_report·judge_reply를 쓴다." + SHOW,
+    {"name": "prepare_petition", "description": "Draft everyday civil complaints and follow-up requests with official submission links. Does not determine legal jurisdiction or violations. Use route_report or judge_reply for the five supported facility types." + SHOW,
      "inputSchema": _schema({"text": _s("관찰한 상황 그대로. 여러 문제가 있으면 모두 보존"),
                              "address": _s("주민이 말한 위치 그대로. 모르면 생략. 서울 여부도 추측하지 않음"),
                              "occurred_at": _s("발생하거나 확인한 때. 말한 경우에만 입력"),
