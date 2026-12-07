@@ -71,20 +71,33 @@ STEP = {"from_agency": _s("답한 기관 이름. 적힌 그대로"), "dispositio
         "channel": _s("받은 방법. 전화로 들었으면 전화, 우편·공문이면 서면, 그 밖이거나 말하지 않았으면 전자", service.CHANNEL)}
 REPLY = {**STEP, "reply_text": _s("회신 원문 그대로"), "quote": _s("판단 근거 문장. 원문에서 글자 그대로 복사"),
          "claimed": _schema({"road": FACTS["road"], "place": FACTS["place"], "owner_tag": FACTS["owner_tag"]}, [])}
-SHOW = " 결과의 display_markdown은 앞뒤에 말을 덧붙이지 말고 그대로 보여 준다."
+SHOW = " Return display_markdown exactly as provided, with no added text."
 TOOLS = [
-    {"name": "route_report", "description": "시설 고장 신고를 보낼 기관 후보와 근거, 민원문 초안을 만든다." + SHOW,
+    {"name": "route_report", "description": "Find candidate agencies for a damaged facility and draft a complaint with the supporting legal provisions." + SHOW,
      "inputSchema": _schema(FACTS, ["facility"])},
-    {"name": "judge_reply", "description": "기관 회신이 관리 기준과 맞는지 보고 다음 행동과 보낼 글을 만든다." + SHOW,
+    {"name": "judge_reply", "description": "Check an agency's reply against facility management rules and draft the next request." + SHOW,
      "inputSchema": _schema({"facts": _schema(FACTS, ["facility"]),
                              "reply": _schema(REPLY, ["reply_text", "quote", "from_agency", "disposition", "transferred", "channel"]),
                              "history": {"type": "array", "description": "이번 회신보다 앞선 왕복 기록",
                                          "items": _schema({**STEP, "quote": REPLY["quote"]}, ["from_agency", "disposition", "transferred"])}},
                             ["facts", "reply"])},
-    {"name": "get_basis", "description": "근거 조문의 이름, 시행일, 문구, 원문 주소를 보여 준다." + SHOW,
+    {"name": "get_basis", "description": "Return the title, effective date, text, and official source URL for the cited legal provisions." + SHOW,
      "inputSchema": _schema({"basis_ids": {"type": "array", "items": {"type": "string"},
                                            "description": "카드에 적힌 조문 이름(예: 도로법 제23조제2항제3호) 또는 근거 ID"}},
                             ["basis_ids"])},
+    {"name": "prepare_petition", "description": "Draft everyday civil complaints and follow-up requests with official submission links. Does not determine legal jurisdiction or violations. Use route_report or judge_reply for the five supported facility types." + SHOW,
+     "inputSchema": _schema({"text": _s("관찰한 상황 그대로. 여러 문제가 있으면 모두 보존"),
+                             "address": _s("주민이 말한 위치 그대로. 모르면 생략. 서울 여부도 추측하지 않음"),
+                             "occurred_at": _s("발생하거나 확인한 때. 말한 경우에만 입력"),
+                             "requested_action": _s("주민이 원하는 조치. 말한 경우에만 입력"),
+                             "immediate_danger": {"type": "boolean", "default": False,
+                                                  "description": "주민이 현재 인명 위험·화재·붕괴 등을 명시한 경우만 true. 쓰러진 나무 등 대상만으로 추측하지 않음"},
+                             "reply": _schema({**STEP, "reply_text": REPLY["reply_text"],
+                                               "quote": _s("원문 인용 권장. 넣을 때는 원문에서 글자 그대로 복사. 생략하면 회신 전체를 인용하며 빈 문자열은 거절")},
+                                              ["reply_text", "from_agency", "disposition", "transferred"]),
+                             "history": {"type": "array", "maxItems": 20, "description": "이번 회신보다 앞선 기록. 최신 회신은 reply에 입력",
+                                         "items": _schema({**STEP, "quote": REPLY["quote"]}, ["from_agency", "disposition", "transferred"])}},
+                            ["text"])},
 ]
 
 
@@ -114,7 +127,7 @@ def rpc(msg):
             reply["error"] = {"code": -32602, "message": "protocolVersion must be a non-empty string"}
         else:
             reply["result"] = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
-                               "serverInfo": {"name": "minwon-pingpong", "version": "0.1.0"}}
+                               "serverInfo": {"name": "minwon-pingpong", "version": "0.2.0"}}
     elif method == "ping":
         reply["result"] = {}
     elif method == "tools/list":

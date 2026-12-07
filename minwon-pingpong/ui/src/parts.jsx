@@ -20,7 +20,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 
-import ResultCard, {Markdown} from './ResultCard.jsx';
+import ResultCard, {Markdown, parseCard, sections} from './ResultCard.jsx';
 import {loadBasis} from './desk.js';
 import {CHANNEL, CLAIMED_PLACE, CLAIMED_ROAD, DEMOS, DISPOSITION, FACILITY, NO, PLACE, ROAD, sentences} from './data.js';
 
@@ -39,21 +39,29 @@ export function Page({width, children}) {
 
 export function Title() {
   return (
-    <VStack gap={1}>
+    <VStack gap={2}>
+      <Text type="label" color="accent">생활민원부터 받은 답변까지</Text>
       <Heading level={1}>민원 핑퐁 종결자</Heading>
-      <Text color="secondary">“소관 아님” 답변 확인 · 다음 글 작성</Text>
+      <Text color="secondary">어디에, 무엇을 요청할지. 다음 글을 함께 준비해요.</Text>
     </VStack>
   );
 }
 
 export function DemoBar({desk}) {
   return (
-    <HStack gap={2} wrap="wrap" vAlign="center">
-      <Text type="label" color="secondary">예시</Text>
-      {DEMOS.map(d => <Button key={d.id} label={d.label} onClick={() => desk.runDemo(d)} />)}
-      <Button label="면·동 비교" onClick={desk.compare} />
-      <Text type="supporting" color="secondary">한빛시 = 가상 도시</Text>
-    </HStack>
+    <Section variant="muted" padding={4}>
+      <HStack gap={3} wrap="wrap" vAlign="center" hAlign="between">
+        <VStack gap={1}>
+          <Text weight="semibold">같은 답변인데, 요청은 달라요</Text>
+          <Text type="supporting" color="secondary">주소의 면·동만 바꿔 확인 · 한빛시는 가상 도시</Text>
+        </VStack>
+        <HStack gap={2} wrap="wrap" vAlign="center">
+          <Button label="면·동 비교" variant="primary" onClick={desk.compare} isDisabled={desk.isBusy} />
+          <Button label="가로수 민원" onClick={desk.runPetitionDemo} isDisabled={desk.isBusy} />
+          {DEMOS.map(d => <Button key={d.id} label={d.label} onClick={() => desk.runDemo(d)} isDisabled={desk.isBusy} />)}
+        </HStack>
+      </HStack>
+    </Section>
   );
 }
 
@@ -74,13 +82,52 @@ function Wipe({desk, label}) {
 }
 
 function ModeSwitch({desk}) {
+  const isFacility = desk.mode === 'new' || desk.mode === 'reply';
   return (
-    <SegmentedControl label="입력 방식" value={desk.mode} onChange={desk.setMode} layout="fill" size="lg">
-      <SegmentedControlItem value="new" label="처음 신고" />
-      <SegmentedControlItem value="reply" label="답변 받음" />
-      {desk.hasChat && <SegmentedControlItem value="chat" label="말로 입력" />}
-    </SegmentedControl>
+    <VStack gap={3}>
+      <SegmentedControl label="입력 방식" value={isFacility ? 'facility' : desk.mode}
+        onChange={value => desk.setMode(value === 'facility' ? 'reply' : value)} layout="fill" size="lg">
+        <SegmentedControlItem value="petition" label="생활민원" />
+        <SegmentedControlItem value="facility" label="시설 소관" />
+        {desk.hasChat && <SegmentedControlItem value="chat" label="말로 입력" />}
+      </SegmentedControl>
+      {isFacility && <>
+        <Text type="supporting" color="secondary">보도·도로, 가로등, 신호표지, 전주·통신주, 방치 폐기물</Text>
+        <SegmentedControl label="시설 확인 단계" value={desk.mode} onChange={desk.setMode} layout="fill">
+          <SegmentedControlItem value="new" label="처음 신고" />
+          <SegmentedControlItem value="reply" label="답변 받음" />
+        </SegmentedControl>
+      </>}
+    </VStack>
   );
+}
+
+function Petition({desk}) {
+  const {petition, setPetitionField, errors} = desk;
+  return <VStack gap={3}>
+    <VStack gap={1}>
+      <Heading level={2}>생활민원, 있는 그대로</Heading>
+      <Text type="supporting" color="secondary">가로수·공원·소음·주차·청소·도로·공사·악취 등</Text>
+    </VStack>
+    <TextArea ref={desk.petitionInput} label="상황" isRequired rows={4} htmlMaxLength={4000}
+      description="본 일이 무엇인지 적어 주세요 · 이름·전화번호 제외"
+      placeholder="예: 용두동 가로수 가지가 보행로를 가려요."
+      value={petition.text} onChange={setPetitionField('text')} status={bad(errors.text)} />
+    <TextInput label="주소" isOptional placeholder="예: 서울 동대문구 용두동, 가까운 건물이나 표지"
+      description="정확한 주소를 몰라도 괜찮아요" maxLength={200}
+      value={petition.address} onChange={setPetitionField('address')} />
+    <Grid columns={{minWidth: 150}} gap={3}>
+      <TextInput label="언제" isOptional placeholder="예: 오늘 아침, 매일 밤" maxLength={100}
+        value={petition.occurred_at} onChange={setPetitionField('occurred_at')} />
+      <TextInput label="바라는 조치" isOptional placeholder="예: 현장 확인과 가지 정비" maxLength={1000}
+        value={petition.requested_action} onChange={setPetitionField('requested_action')} />
+    </Grid>
+    <CheckboxInput label="지금 인명 위험·화재·붕괴 등 급박한 위험이 있어요"
+      description="현재 직접 확인한 위험이 있을 때만 선택"
+      value={petition.immediate_danger} onChange={setPetitionField('immediate_danger')} />
+    <CheckboxInput label="이 민원에 받은 답변이 있어요" value={desk.hasPetitionReply} onChange={desk.setHasPetitionReply} />
+    {desk.hasPetitionReply && <Reply desk={desk} />}
+  </VStack>;
 }
 
 function Basics({desk}) {
@@ -106,13 +153,14 @@ function Basics({desk}) {
 /** 답변 칸. 판정에 보내는 앞선 답변은 늘 보인다 */
 function Reply({desk}) {
   const {reply, setReplyField, errors, history} = desk;
+  const isPetition = desk.mode === 'petition';
   const announce = useAnnounce();
   const quotes = sentences(reply.reply_text);
   if (reply.quote && !quotes.includes(reply.quote)) quotes.unshift(reply.quote);
   const detail = [
     reply.transferred && '이송',
     reply.channel !== '전자' && CHANNEL.find(c => c.value === reply.channel)?.label,
-    reply.claimed_place !== '모름' && reply.claimed_place,
+    !isPetition && reply.claimed_place !== '모름' && reply.claimed_place,
   ].filter(Boolean);
   return (
     <VStack gap={3}>
@@ -126,17 +174,19 @@ function Reply({desk}) {
         <Selector label="답변 결론" options={DISPOSITION} value={reply.disposition} onChange={setReplyField('disposition')} />
         <TextInput label="안내한 기관" placeholder="예: 경기도청" maxLength={100} value={reply.named_agency}
           onChange={setReplyField('named_agency')} />
-        <Selector label="답변 속 도로" options={CLAIMED_ROAD} value={reply.claimed_road} onChange={setReplyField('claimed_road')} />
+        {!isPetition && <Selector label="답변 속 도로" options={CLAIMED_ROAD} value={reply.claimed_road} onChange={setReplyField('claimed_road')} />}
       </Grid>
       <Collapsible defaultIsOpen={false}
         trigger={<Text weight="semibold">{['상세 (선택)', ...detail].join(' · ')}</Text>}>
         <VStack gap={3} paddingBlock={2}>
           <Grid columns={{minWidth: 150}} gap={3}>
             <Selector label="접수 경로" options={CHANNEL} value={reply.channel} onChange={setReplyField('channel')} />
-            <Selector label="답변 속 위치" options={CLAIMED_PLACE} value={reply.claimed_place}
-              onChange={setReplyField('claimed_place')} />
+            {!isPetition && <Selector label="답변 속 위치" options={CLAIMED_PLACE} value={reply.claimed_place}
+              onChange={setReplyField('claimed_place')} />}
           </Grid>
           <CheckboxInput label="다른 기관으로 넘김(이송)" value={reply.transferred} onChange={setReplyField('transferred')} />
+          {!isPetition && desk.facts.facility === '전주통신주' && <TextInput label="답변 속 표찰 회사" placeholder="언급 없으면 비움"
+            maxLength={50} value={reply.claimed_owner_tag} onChange={setReplyField('claimed_owner_tag')} />}
           <HStack><Button label="이 답변을 기록에 추가" onClick={() => desk.addHistory() && announce('기록에 추가했습니다')} /></HStack>
         </VStack>
       </Collapsible>
@@ -169,10 +219,12 @@ export function InputCard({desk}) {
           </>
         ) : (
           <>
-            <Basics desk={desk} />
-            {desk.mode === 'reply' && <Reply desk={desk} />}
+            {desk.mode === 'petition' ? <Petition desk={desk} /> : <>
+              {desk.mode === 'reply' && <Reply desk={desk} />}
+              <Basics desk={desk} />
+            </>}
             <HStack gap={2} hAlign="between">
-              <Button label="결과 보기" variant="primary" size="lg" isLoading={desk.isBusy} onClick={desk.submit} />
+              <Button label={desk.mode === 'petition' ? '접수 준비하기' : '결과 보기'} variant="primary" size="lg" isLoading={desk.isBusy} onClick={desk.submit} />
               <Wipe desk={desk} label="다 지우기" />
             </HStack>
           </>
@@ -183,27 +235,61 @@ export function InputCard({desk}) {
 }
 
 /** 결과 한 덩어리 (처음·기다림·오류·카드) */
-export function Outcome({desk, onEdit}) {
+export function Outcome({desk, onEdit, onReturn}) {
   const {result, entry, isPair} = desk;
   if (result.kind === 'idle') {
     return (
       <Card variant="muted" padding={6}>
-        <VStack gap={1} hAlign="center">
-          <Text type="large" weight="bold">“소관 아님” 답을 받았을 때</Text>
-          <Text color="secondary">답변 붙여넣기 → 기준 대조 → 다음 글</Text>
+        <VStack gap={4}>
+          <VStack gap={1}>
+            <Heading level={2}>{desk.mode === 'petition' ? '불편한 일, 요청할 글로' : desk.mode === 'new' ? '첫 신고를 준비해요' : '다시 쓰기 전에, 답부터 확인해요'}</Heading>
+            <Text color="secondary">{desk.mode === 'petition' ? '접수 경로와 복사할 글을 준비해요.' : '보낼 곳과 요청할 일을 함께 알려 드려요.'}</Text>
+          </VStack>
+          <List hasDividers>
+            <ListItem startContent={<Text color="accent" weight="bold">01</Text>} label="상황과 주소 입력"
+              description={<Text color="secondary">받은 답변이 있으면 원문도 붙여 넣어요.</Text>} />
+            <ListItem startContent={<Text color="accent" weight="bold">02</Text>} label="다음 행동 확인"
+              description={<Text color="secondary">{desk.mode === 'petition' ? '접수 경로와 더 확인할 내용을 살펴봐요.' : '기관·근거·더 확인할 내용을 살펴봐요.'}</Text>} />
+            <ListItem startContent={<Text color="accent" weight="bold">03</Text>} label="글을 복사해 직접 제출"
+              description={<Text color="secondary">내용을 확인한 뒤 본인이 보내요.</Text>} />
+          </List>
         </VStack>
       </Card>
     );
   }
-  if (result.kind === 'loading') return <Center><Spinner label="확인 중" /></Center>;
-  if (result.kind === 'error') return <Banner status="error" title="확인 실패" description={result.message} />;
+  if (result.kind === 'loading') return <VStack gap={3} hAlign="center">
+    <Spinner label="확인 중" /><Text color="secondary">처음 연결할 때는 조금 걸릴 수 있어요.</Text>
+    <Button label="기다림 취소" variant="ghost" onClick={desk.cancel} />
+  </VStack>;
+  if (result.kind === 'error') return <VStack gap={3}>
+    <Banner status="error" title="확인 실패" description={result.message} />
+    <HStack><Button label="다시 확인" onClick={desk.retry} /></HStack>
+  </VStack>;
   return (
     <VStack gap={3}>
       {isPair
         ? (
-          <Card variant="muted" padding={3}>
-            <Text display="block"><Text weight="bold">같은 답변 (시청)</Text> “{NO}”</Text>
-          </Card>
+          <VStack gap={3} data-testid="comparison-summary">
+            <Heading level={2}>같은 회신, 달라지는 다음 행동</Heading>
+            <Text color="secondary">아래는 가상 예시예요. 작성하던 입력은 그대로 남아 있어요.</Text>
+            <Section variant="muted" padding={4}>
+              <VStack gap={3}>
+                <Text display="block"><Text weight="bold">같은 답변 (시청)</Text> “{NO}”</Text>
+                <List hasDividers>
+                  {result.items.map(({out, tag}) => {
+                    const s = sections(parseCard(out.display_markdown));
+                    return <ListItem key={tag} align="start" label={<Text weight="semibold">{tag} · {s.title}</Text>}
+                      description={<VStack gap={1}>
+                        <Text color="secondary">{s.reasons.find(r => r.startsWith('관리 기관 후보'))}</Text>
+                        <Text>이 글을 보낼 곳 · <Text weight="bold">{s.to}</Text></Text>
+                      </VStack>} />;
+                  })}
+                </List>
+                <Text weight="semibold">두 경우 모두 답한 시청에 요청해요. 요청할 일이 달라요.</Text>
+              </VStack>
+            </Section>
+            <HStack><Button label="내 입력으로 돌아가기" onClick={onReturn} /></HStack>
+          </VStack>
         )
         : <Text type="supporting" color="secondary" maxLines={2}>{entry.ask}</Text>}
       <Grid columns={{minWidth: 320, max: result.items.length}} gap={4} align="start">
@@ -215,7 +301,7 @@ export function Outcome({desk, onEdit}) {
         })}
       </Grid>
       <HStack>
-        {isPair ? <Button label="새로 입력" onClick={desk.reset} /> : <Button label="내용 수정" onClick={onEdit} />}
+        {isPair ? <Wipe desk={desk} label="새로 입력" /> : <Button label="내용 수정" onClick={onEdit} />}
       </HStack>
     </VStack>
   );

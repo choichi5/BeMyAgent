@@ -31,8 +31,8 @@ def josa(word, with_final, without):
 
 def mask(s):
     """이름·전화번호·주민번호 형태를 가린다 (FR-11)."""
-    s = re.sub(r"(?<!\d)\d{6}[-\s]?[1-8]\d{6}(?!\d)", "[주민번호]", s)
-    s = re.sub(r"(?<!\d)(01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}|0\d{1,2}[-.)\s]\s?\d{3,4}[-.\s]\d{4})(?!\d)", "[전화번호]", s)
+    s = re.sub(r"(?<!\d)\d{6}\s*-?\s*[1-8]\d{6}(?!\d)", "[주민번호]", s)
+    s = re.sub(r"(?<!\d)0\d{1,2}\s*[-.)]?\s*\d{3,4}\s*[-.]?\s*\d{4}(?!\d)", "[전화번호]", s)
     # shortcut: 이름은 '담당자: 홍길동', '홍길동 주무관' 꼴만 가린다. 자유 문장 속 이름이 문제가 되면 규칙을 늘린다
     s = re.sub(r"((?:담당자|담당|성명|이름)\s*[:：]\s*)[가-힣]{2,4}", r"\1[이름]", s)
     return re.sub(r"[가-힣]{2,4}(?=\s?주무관)", "[이름]", s)
@@ -76,7 +76,7 @@ def basis_entry(i):
     info = DATA["laws"].get(law, {})
     return {"id": i, "name": name, "effective": info.get("effective"), "number": info.get("number"),
             "checked": DATA["checked"] if law else None, "text": DATA["text"].get(i),
-            "url": "https://www.law.go.kr/법령/" + urlquote(info.get("full_name", law).replace(" ", "")) if law else None}
+            "url": (info.get("source_url") or "https://www.law.go.kr/법령/" + urlquote(info.get("full_name", law).replace(" ", ""))) if law else None}
 
 
 def _laws(ids):

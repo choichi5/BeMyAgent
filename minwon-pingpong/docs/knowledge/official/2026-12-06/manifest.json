@@ -1,0 +1,134 @@
+{
+  "checked_kst": "2026-12-06",
+  "source": "국가법령정보센터",
+  "format": "공식 HTML 응답 원본. 파일 내용 수정 없음.",
+  "scope": "본문·부칙. 별표·서식 첨부파일 자체는 미포함.",
+  "files": [
+    {
+      "name": "도로법",
+      "effective": "20260918",
+      "number": "법률 제21480호",
+      "file": "도로법_20260918_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=284465&efYd=20260918",
+      "sha256": "aed7cf9dc07efe5ba294144ecfd752cdc442eecdeb70992a67ab58c881828ba2",
+      "bytes": 541556
+    },
+    {
+      "name": "도로법 시행령",
+      "effective": "20260918",
+      "number": "대통령령 제36587호",
+      "file": "도로법_시행령_20260918_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=288871&efYd=20260918",
+      "sha256": "4f0c5d9aad446a8e65123ac2eda02867d9f1e14aae285d9de56dc3df5513b3ba",
+      "bytes": 531314
+    },
+    {
+      "name": "공동주택관리법",
+      "effective": "20260701",
+      "number": "법률 제21447호",
+      "file": "공동주택관리법_20260701_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=284009&efYd=20260701",
+      "sha256": "eb7657d402ad9dc1a27a8e250833d66161ff38ee34d2866565e29a3d90c9f5b1",
+      "bytes": 476443
+    },
+    {
+      "name": "폐기물관리법",
+      "effective": "20261112",
+      "number": "법률 제21129호",
+      "file": "폐기물관리법_20261112_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=279797&efYd=20261112",
+      "sha256": "2aa20759d94238d3ca9d8d45e331d5ac8834130f67b8d27cbe59b76b5edb9650",
+      "bytes": 642090
+    },
+    {
+      "name": "도로교통법",
+      "effective": "20261203",
+      "number": "법률 제21728호",
+      "file": "도로교통법_20261203_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=286419&efYd=20261203",
+      "sha256": "d141d902423c8bbeb9e1ddaa2a46360d6d9587077997f81580c3eee250f7a5e1",
+      "bytes": 701170
+    },
+    {
+      "name": "도로교통법 시행령",
+      "effective": "20261203",
+      "number": "대통령령 제36881호",
+      "file": "도로교통법_시행령_20261203_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=292037&efYd=20261203",
+      "sha256": "b93fb1364e6b6ff6a3d679072160fd5589a628a415a287ec482f555d637c2458",
+      "bytes": 629219
+    },
+    {
+      "name": "민원 처리에 관한 법률",
+      "effective": "20261203",
+      "number": "법률 제21728호",
+      "file": "민원_처리에_관한_법률_20261203_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=286421&efYd=20261203",
+      "sha256": "dda5785cd1be3b474579afcebf69556b8eae43850c00f4b34bc3952d25d4b166",
+      "bytes": 129817
+    },
+    {
+      "name": "민원 처리에 관한 법률 시행령",
+      "effective": "20260506",
+      "number": "대통령령 제36296호",
+      "file": "민원_처리에_관한_법률_시행령_20260506_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=285815&efYd=20260506",
+      "sha256": "201616a3e28fb029aabb1071e60c80183e978b5f1a14ee785ea2481724546b24",
+      "bytes": 229054
+    },
+    {
+      "name": "도시숲 등의 조성 및 관리에 관한 법률",
+      "effective": "20260911",
+      "number": "법률 제21435호",
+      "file": "도시숲_등의_조성_및_관리에_관한_법률_20260911_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=283953&efYd=20260911",
+      "sha256": "bfa90440d9b189a2f8af33dd3c7ba42136636567703af12a827b670b454d754e",
+      "bytes": 86159
+    },
+    {
+      "name": "도시숲 등의 조성 및 관리에 관한 법률 시행령",
+      "effective": "20260911",
+      "number": "대통령령 제36653호",
+      "file": "도시숲_등의_조성_및_관리에_관한_법률_시행령_20260911_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=289429&efYd=20260911",
+      "sha256": "b7cfc3facc3786fb2438e85fb59e91a2c0ae34960684d244e286008bd3e5fb9f",
+      "bytes": 65241
+    },
+    {
+      "name": "도시공원 및 녹지 등에 관한 법률",
+      "effective": "20260827",
+      "number": "법률 제21039호",
+      "file": "도시공원_및_녹지_등에_관한_법률_20260827_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=273419&efYd=20260827",
+      "sha256": "740496dfed4644e539c91b56d8e7855ce8181156d04cd4c3f222292b6dc86c0d",
+      "bytes": 302130
+    },
+    {
+      "name": "소음ㆍ진동관리법",
+      "effective": "20251001",
+      "number": "법률 제21065호",
+      "file": "소음ㆍ진동관리법_20251001_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=276753&efYd=20251001",
+      "sha256": "f73fadc5f71571be37fd835aa9a6e7d1686bb2a8f82d6163c5a4fda58b349be3",
+      "bytes": 310371
+    },
+    {
+      "name": "대기환경보전법",
+      "effective": "20261112",
+      "number": "법률 제21123호",
+      "file": "대기환경보전법_20261112_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=279785&efYd=20261112",
+      "sha256": "ae2db380721b7d7554fa832986a2e8b498405c3055dcda23d7aa62d51c809241",
+      "bytes": 778206
+    },
+    {
+      "name": "악취방지법",
+      "effective": "20251001",
+      "number": "법률 제21065호",
+      "file": "악취방지법_20251001_공식원문.html",
+      "url": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=276767&efYd=20251001",
+      "sha256": "e48159ce6ef78fe89a0f3789e161041a648904835cba2b0867b4d8b438ec1e48",
+      "bytes": 168212
+    }
+  ]
+}

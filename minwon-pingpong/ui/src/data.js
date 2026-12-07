@@ -18,8 +18,24 @@ export const CHANNEL = [option('전자', '온라인 (국민신문고·앱)'), op
 export const EMPTY_FACTS = {facility: '보도도로', address: '', place: '도로', road: '모름', owner_tag: '', text: ''};
 export const EMPTY_REPLY = {
   reply_text: '', quote: '', from_agency: '', disposition: '소관아님', transferred: false, named_agency: '',
-  channel: '전자', claimed_road: '모름', claimed_place: '모름',
+  channel: '전자', claimed_road: '모름', claimed_place: '모름', claimed_owner_tag: '',
 };
+export const EMPTY_PETITION = {text: '', address: '', occurred_at: '', requested_action: '', immediate_danger: false};
+export const PETITION_DEMO = {
+  text: '가로수 가지가 보행로를 가려서 지나가기 불편해요.', address: '서울특별시 동대문구 용두동',
+  occurred_at: '', requested_action: '가지 상태와 보행 공간을 확인하고 정비해 주세요.', immediate_danger: false,
+};
+
+/** 서버가 제공한 공식 주소만 클릭할 수 있게 한다. */
+export function isOfficialUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+      ['www.law.go.kr', 'www.safetyreport.go.kr', 'smartreport.seoul.go.kr', 'www.epeople.go.kr'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
 
 // 시연 시나리오. 한빛시는 가상의 도시다
 export const NO = '해당 구간은 지방도로 우리 시 소관이 아니므로 경기도청에 문의하시기 바랍니다.';

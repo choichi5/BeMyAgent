@@ -1,4 +1,4 @@
-"""도구 3개: 입력 검증 → 기관 이름 통일 → 참조 엔진 → 결과 보정 → 카드.
+"""도구 4개: 기존 시설 판정 3개와 별도 생활민원 접수 준비.
 
 판정 규칙의 본체는 reference/engine.py다. 여기서도 결과를 두 가지 바꾼다(judge_reply 끝):
 묶음 이름(시장·군수·구청장)이 답한 기관이면 재검토 요청으로, 모르는 기관 이름이면 확신 한 단계 낮춤.
@@ -15,6 +15,7 @@ import engine  # noqa: E402
 from engine import GOV, LOCAL, MAYOR, METRO, METRO_SHORT, MOLIT  # noqa: E402
 
 import render  # noqa: E402
+import petition  # noqa: E402
 
 FACILITY = ("가로등", "보도도로", "신호표지", "전주통신주", "방치폐기물")
 PLACE = ("도로", "단지안", "사유지", "공공장소", "모름")
@@ -48,6 +49,20 @@ def _province(word):
     return PROVINCE.get(re.sub(r"(특별자치)?도(청|지사)?$", "", word))
 
 
+def _jurisdiction(word, region):
+    """기관과 주소에 명시된 지역만 대조한다. 부서 이름에서 지역을 추측하지 않는다."""
+    province = _province(word)
+    if province:
+        return "시도", province
+    stem = re.sub(r"(특별시|광역시|시)(청|장)?$", "", word)
+    if stem in METRO_SHORT and not (stem == "광주" and region.startswith("시_") and "광역시" not in word):
+        return "시도", stem
+    match = re.fullmatch(r"([가-힣]*?)(?:특례)?(시|군|구)(?:청장|청|장|수)?", word)
+    if match and match[1] not in ("", "우리", "해당", "관할", "담당"):
+        return match[2], match[1]
+    return None
+
+
 def agency(name, region, address=""):
     """회신에 적힌 이름 → (규칙 이름, 알아봤는가). design §2.1"""
     s = name.replace(" ", "")
@@ -55,13 +70,26 @@ def agency(name, region, address=""):
         return s, True
     text = re.sub(r"[()]", " ", name)
     s = text.replace(" ", "")
-    for words, canon in ((("국토교통부", "국토부", "국토관리사무", "국토관리청"), MOLIT), (("관리사무", "관리주체", "관리실"), APT),
-                         (("경찰청",), PTL), (("경찰",), PS)):
-        # '시청 도로관리실', '공원관리사무소'는 아파트 관리사무소가 아니다
-        if any(w in s for w in words) and not (canon == APT and re.search(r"[시군구]청|도로|공원|하천", s)):
-            return canon, True
-    if re.search(r"(공단|공사)(\s|$)", text):
+    here = dict(area for word in address.split()[:3] if (area := _jurisdiction(word, region)))
+    named = [area for word in text.split() if (area := _jurisdiction(word, region))]
+    for kind, value in named:
+        if ((kind in here and value != here[kind])
+                or (kind == "군" and "시" in here) or (kind == "시" and "군" in here)
+                or (kind == "시" and region.startswith("특광역시"))
+                or (kind == "시도" and value in METRO_SHORT and region.startswith("시_"))):
+            return name.strip(), False
+    if re.search(r"(공단|공사)(\s|$|관리)", text):
         return name.strip(), False
+    # 명시된 시·군·구·도청의 부서가 '관리실', '경찰협력팀' 때문에 다른 기관으로 바뀌지 않는다.
+    if not re.search(r"시청|시장|군청|군수|구청|도청|도지사", s):
+        for pattern, canon in ((r"국토교통부|국토부|국토관리사무소|국토관리청", MOLIT),
+                               (r"관리사무소|관리사무실|관리주체|관리실", APT),
+                               (r"경찰청(?:장)?", PTL), (r"경찰서(?:장)?", PS)):
+            if canon == APT and (re.search(r"도로|공원|하천", s)
+                                 or (named and not re.search(r"아파트|공동주택|단지", s))):
+                continue
+            if any(re.search("(?:" + pattern + ")$", w) for w in text.split()):
+                return canon, True
     for w in reversed(text.split()):  # 뒤에 오는 말이 더 좁은 기관이다
         stem = re.sub(r"(특별시|광역시|시)(청|장)?$", "", w)
         gyeonggi_gwangju = stem == "광주" and region.startswith("시_")
@@ -74,10 +102,6 @@ def agency(name, region, address=""):
                     return name.strip(), False
                 return canon, True
         if w.endswith(("도청", "도지사")) or (w.endswith("도") and _province(w)):
-            named = next((p for token in text.split() if (p := _province(token))), None)
-            here = next((p for token in address.split() if (p := _province(token))), None)
-            if named and here and named != here:
-                return name.strip(), False
             return GOV, True
     return name.strip(), False
 
@@ -94,7 +118,7 @@ def _obj(v, name, allowed):
 
 def _str(d, k, limit=200, default=None):
     v = d.get(k)
-    if v is None or v == "":
+    if v is None or (isinstance(v, str) and not v.strip()):
         if default is None:
             raise ToolError("BAD_INPUT", f"{k}: 값이 필요합니다")
         return default
@@ -253,7 +277,55 @@ def get_basis(args):
     return {"result": entries, "key": engine.key(entries), "display_markdown": render.basis_card(entries)}
 
 
-TOOLS = {"route_report": route_report, "judge_reply": judge_reply, "get_basis": get_basis}
+def _petition_text(d, name, limit=200, required=False):
+    if name in d and not isinstance(d[name], str):
+        raise ToolError("BAD_INPUT", f"{name}: 문자열이어야 합니다")
+    return _str(d, name, limit, None if required else "").strip()
+
+
+def _petition_step(d, current=False):
+    fields = ("from_agency", "disposition", "transferred", "named_agency", "channel", "quote")
+    _obj(d, "reply" if current else "history", (*fields, "reply_text") if current else fields)
+    out = {"from_agency": _petition_text(d, "from_agency", 100, True),
+           "disposition": _enum(d, "disposition", DISPOSITION), "transferred": _bool(d, "transferred"),
+           "named_agency": _petition_text(d, "named_agency", 100),
+           "channel": _enum(d, "channel", CHANNEL) if "channel" in d else "전자"}
+    # 인용은 가림·공백 정리보다 먼저 원문과 대조한다.
+    if current:
+        out["reply_text"] = _str(d, "reply_text", MAX_REPLY)
+        if "quote" in d and not isinstance(d["quote"], str):
+            raise ToolError("BAD_INPUT", "quote: 문자열이어야 합니다")
+        quote = d.get("quote", out["reply_text"])
+        if len(quote) > MAX_REPLY:
+            raise ToolError("TOO_LONG", f"quote: {MAX_REPLY}자를 넘습니다")
+        if not quote.strip() or quote not in out["reply_text"]:
+            raise ToolError("QUOTE_NOT_FOUND", "근거 문장이 회신 원문에 글자 그대로 없습니다")
+        out["quote"] = quote
+    else:
+        out["quote"] = _petition_text(d, "quote", MAX_REPLY)
+    return out
+
+
+def prepare_petition(args):
+    _obj(args, "arguments", ("text", "address", "occurred_at", "requested_action", "immediate_danger", "reply", "history"))
+    facts = {"text": _petition_text(args, "text", MAX_REPLY, True),
+             "address": _petition_text(args, "address"), "occurred_at": _petition_text(args, "occurred_at", 100),
+             "requested_action": _petition_text(args, "requested_action", 1000)}
+    danger = _bool(args, "immediate_danger") if "immediate_danger" in args else False
+    if danger:
+        return petition.prepare(facts, True, None, [])
+    reply = _petition_step(args["reply"], current=True) if "reply" in args else None
+    raw = args.get("history", [])
+    if not isinstance(raw, list) or len(raw) > 20:
+        raise ToolError("BAD_INPUT", "history: 20건 이하의 목록이어야 합니다")
+    history = [_petition_step(step) for step in raw]
+    if history and reply is None:
+        raise ToolError("BAD_INPUT", "history: 최신 회신을 reply에 함께 넣어 주세요")
+    return petition.prepare(facts, danger, reply, history)
+
+
+TOOLS = {"route_report": route_report, "judge_reply": judge_reply, "get_basis": get_basis,
+         "prepare_petition": prepare_petition}
 
 
 def call(name, args):

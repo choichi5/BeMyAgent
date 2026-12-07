@@ -4,7 +4,7 @@ WORKDIR /app
 COPY src/requirements-llm.txt src/
 RUN pip install --no-cache-dir -r src/requirements-llm.txt
 COPY reference/engine.py reference/
-COPY src/server.py src/service.py src/render.py src/agent.py src/prompt.md src/basis.json src/
+COPY src/server.py src/service.py src/render.py src/petition.py src/agent.py src/prompt.md src/basis.json src/
 COPY src/web src/web/
 USER nobody
 ENV HOST=0.0.0.0 PORT=8000 PYTHONDONTWRITEBYTECODE=1 PYTHONIOENCODING=utf-8

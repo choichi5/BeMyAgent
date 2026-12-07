@@ -1,0 +1,304 @@
+{
+  "date_kst": "2026-12-06",
+  "scope": "로컬 MCP HTTP 구조화 입력. 실제 LLM 추출 검사가 아님. 이름·기관·상황은 시험 데이터. 외부 API 호출 없음.",
+  "passed": 21,
+  "total": 21,
+  "cases": [
+    {
+      "case": "서울용두동에 가로수가 쓰러져있어",
+      "input": {
+        "text": "서울용두동에 가로수가 쓰러져있어",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "b44ea2b2",
+      "action": "접수 준비"
+    },
+    {
+      "case": "밤마다 소음이 심해요",
+      "input": {
+        "text": "밤마다 소음이 심해요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "94ba246c",
+      "action": "접수 준비"
+    },
+    {
+      "case": "주차 때문에 보행로를 못 지나가요",
+      "input": {
+        "text": "주차 때문에 보행로를 못 지나가요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "feb4802e",
+      "action": "접수 준비"
+    },
+    {
+      "case": "공원 벤치가 부서졌어요",
+      "input": {
+        "text": "공원 벤치가 부서졌어요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "c0a5d341",
+      "action": "접수 준비"
+    },
+    {
+      "case": "골목 쓰레기를 치워 주세요",
+      "input": {
+        "text": "골목 쓰레기를 치워 주세요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "10965ac9",
+      "action": "접수 준비"
+    },
+    {
+      "case": "공사장 먼지가 들어와요",
+      "input": {
+        "text": "공사장 먼지가 들어와요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "904a7501",
+      "action": "접수 준비"
+    },
+    {
+      "case": "하수구에서 악취가 나요",
+      "input": {
+        "text": "하수구에서 악취가 나요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "49c61f3f",
+      "action": "접수 준비"
+    },
+    {
+      "case": "가로수와 신호등이 모두 쓰러졌어요",
+      "input": {
+        "text": "가로수와 신호등이 모두 쓰러졌어요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "e92ebc89",
+      "action": "접수 준비"
+    },
+    {
+      "case": "다른 생활 불편을 상담하고 싶어요",
+      "input": {
+        "text": "다른 생활 불편을 상담하고 싶어요",
+        "address": "서울 용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "8f945cbf",
+      "action": "접수 준비"
+    },
+    {
+      "case": "위치 모름",
+      "input": {
+        "text": "가로수가 쓰러졌어요"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "49e4c952",
+      "action": "접수 준비"
+    },
+    {
+      "case": "동명 지역 미확정",
+      "input": {
+        "text": "가로수가 쓰러졌어요",
+        "address": "용두동"
+      },
+      "passed": true,
+      "stage": "first",
+      "error": null,
+      "key": "ccd27f6e",
+      "action": "접수 준비"
+    },
+    {
+      "case": "회신 처리",
+      "input": {
+        "text": "가로수 신고",
+        "address": "서울 용두동",
+        "reply": {
+          "reply_text": "조치 중입니다.",
+          "from_agency": "부산광역시청",
+          "disposition": "처리",
+          "transferred": false
+        }
+      },
+      "passed": true,
+      "stage": "followup",
+      "error": null,
+      "key": "7b606fb3",
+      "action": "처리 확인"
+    },
+    {
+      "case": "회신 보류",
+      "input": {
+        "text": "가로수 신고",
+        "address": "서울 용두동",
+        "reply": {
+          "reply_text": "현장 사진을 보완해 주세요.",
+          "from_agency": "부산광역시청",
+          "disposition": "보류",
+          "transferred": false
+        }
+      },
+      "passed": true,
+      "stage": "followup",
+      "error": null,
+      "key": "a038cd14",
+      "action": "보완·보류 확인"
+    },
+    {
+      "case": "회신 소관아님",
+      "input": {
+        "text": "가로수 신고",
+        "address": "서울 용두동",
+        "reply": {
+          "reply_text": "우리 기관 소관이 아닙니다.",
+          "from_agency": "부산광역시청",
+          "disposition": "소관아님",
+          "transferred": false
+        }
+      },
+      "passed": true,
+      "stage": "followup",
+      "error": null,
+      "key": "3fc6b900",
+      "action": "소관·이송 설명 요청"
+    },
+    {
+      "case": "회신 불명",
+      "input": {
+        "text": "가로수 신고",
+        "address": "서울 용두동",
+        "reply": {
+          "reply_text": "내용을 참고하겠습니다.",
+          "from_agency": "부산광역시청",
+          "disposition": "불명",
+          "transferred": false
+        }
+      },
+      "passed": true,
+      "stage": "followup",
+      "error": null,
+      "key": "2af8524b",
+      "action": "회신 설명 요청"
+    },
+    {
+      "case": "이송 회신",
+      "input": {
+        "text": "가로수 신고",
+        "reply": {
+          "reply_text": "동대문구청으로 이송했습니다.",
+          "from_agency": "서울특별시청",
+          "disposition": "소관아님",
+          "transferred": true,
+          "named_agency": "동대문구청"
+        }
+      },
+      "passed": true,
+      "stage": "followup",
+      "error": null,
+      "key": "24300a0c",
+      "action": "이송 확인"
+    },
+    {
+      "case": "빈 회신보다 현재 위험 우선",
+      "input": {
+        "text": "현재 사람이 나무에 깔렸어요",
+        "immediate_danger": true,
+        "reply": {
+          "reply_text": "작성 중"
+        },
+        "history": "미작성"
+      },
+      "passed": true,
+      "stage": "urgent",
+      "error": null,
+      "key": "37f8f4f6",
+      "action": "긴급 안내"
+    },
+    {
+      "case": "부정확한 인용",
+      "input": {
+        "text": "가로수 신고",
+        "reply": {
+          "reply_text": "확인 중입니다.",
+          "quote": "없는 말",
+          "from_agency": "구청",
+          "disposition": "불명",
+          "transferred": false
+        }
+      },
+      "passed": true,
+      "stage": null,
+      "error": "QUOTE_NOT_FOUND",
+      "key": null,
+      "action": null
+    },
+    {
+      "case": "잘못된 위험 타입",
+      "input": {
+        "text": "가로수 신고",
+        "immediate_danger": "false"
+      },
+      "passed": true,
+      "stage": null,
+      "error": "BAD_INPUT",
+      "key": null,
+      "action": null
+    },
+    {
+      "case": "빈 상황",
+      "input": {
+        "text": " "
+      },
+      "passed": true,
+      "stage": null,
+      "error": "BAD_INPUT",
+      "key": null,
+      "action": null
+    },
+    {
+      "case": "부분 인용의 가림",
+      "input": {
+        "text": "가로수 신고",
+        "reply": {
+          "reply_text": "담당자: 홍길동 주임에게 사진을 보내 주세요.",
+          "quote": "홍길동 주임에게 사진을 보내 주세요.",
+          "from_agency": "구청",
+          "disposition": "보류",
+          "transferred": false
+        }
+      },
+      "passed": true,
+      "stage": "followup",
+      "error": null,
+      "key": "7d9f5fd9",
+      "action": "보완·보류 확인"
+    }
+  ]
+}

@@ -6,7 +6,9 @@ Python 3.12 표준 라이브러리만 쓴다(말로 입력만 `anthropic` SDK). 
 
 | 파일 | 내용 |
 |---|---|
-| `service.py` | 도구 3개, 입력 검증, 기관 이름 통일 |
+| `service.py` | 도구 4개, 입력 검증, 기관 이름 구분 |
+| `petition.py` | 생활민원 접수 준비·회신 후속 글, 공식 접수 경로 |
+| `test_petition.py` | 생활민원·후속·위험·입력 보호 회귀 검사 |
 | `render.py` | 카드, 초안, 개인정보 가림 |
 | `agent.py` | 말로 입력: 외부 LLM API로 값 뽑기 (`LLM_CHAT=1`일 때만, 요금 있음) |
 | `server.py` | 웹 화면 + REST + MCP + `/healthz`, 속도 제한 |
@@ -40,7 +42,7 @@ Invoke-RestMethod http://127.0.0.1:8000/api/route_report -Method Post -ContentTy
 ```
 
 ## 실제 LLM으로 평가
-Claude Code CLI를 쓴다(PATH, 환경변수 `CLAUDE_BIN`, 데스크톱 앱에 든 것 순서로 찾는다). 로그인되어 있어야 하고 API 요금 없이 계정 사용량이 든다. 내장 도구는 끄고 이 서버의 도구 3개만 허용한다.
+Claude Code CLI를 쓴다(PATH, 환경변수 `CLAUDE_BIN`, 데스크톱 앱에 든 것 순서로 찾는다). 로그인되어 있어야 하고 API 요금 없이 계정 사용량이 든다. 내장 도구는 끄고 이 서버의 도구만 허용한다. 기존 평가 세트는 시설 판정 중심이며 생활민원 도구 검증을 대신하지 않는다.
 
 ```powershell
 python llm_eval.py --model haiku

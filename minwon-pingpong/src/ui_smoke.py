@@ -73,6 +73,7 @@ def wipe(pg, name):
 
 def check_ui(pg, cases):
     """AI 없이 누를 수 있는 것: 예시 버튼, 비교, 근거, 직접 입력과 왕복 기록, 빠진 값, 태그, 좁은 화면."""
+    pg.get_by_role("radio", name="시설 소관", exact=True).click()
     for case in cases:
         button(pg, DEMO[case["id"]]).click()
         wait_key(pg, case["key"])

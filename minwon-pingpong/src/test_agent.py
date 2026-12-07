@@ -65,6 +65,19 @@ assert sent["model"] == "claude-haiku-5-5" and "fallbacks" not in sent  # Haiku�
 assert [t["name"] for t in sent["tools"]] == list(agent.service.TOOLS)
 assert "temperature" not in sent and sent["tool_choice"]["type"] == "auto"
 
+# 시설 5종 밖의 생활민원도 서버 카드 한 장으로 끝내며 모델이 다시 쓰지 않는다.
+petition = {"text": "서울용두동에 가로수가 쓰러져있어", "address": "서울 용두동"}
+out = say(message(tool("prepare_petition", petition)), text=petition["text"])
+assert out["tool"] == "prepare_petition" and out["result"]["kind"] == "petition" and len(seen) == 1, out
+assert out["display_markdown"] == agent.service.prepare_petition(petition)["display_markdown"]
+assert petition["text"] in out["result"]["draft"] and "도로 종류" not in out["display_markdown"]
+
+# 회신을 받은 뒤에도 원래 민원과 실제 회신을 같은 도구로 전달한다.
+followup = {**petition, "reply": {"from_agency": "구청", "reply_text": "사진과 정확한 위치를 알려 주세요.",
+            "disposition": "보류", "transferred": False}}
+out = say(message(tool("prepare_petition", followup)), text="구청이 사진과 정확한 위치를 알려 달래요")
+assert out["result"]["stage"] == "followup" and out["result"]["recipient"] == "구청" and len(seen) == 1, out
+
 agent.MODEL = "claude-opus-5-5"
 assert "key" in say(message(tool("route_report", S1))) and seen[0]["fallbacks"] == "default"
 agent.MODEL = "claude-haiku-5-5"

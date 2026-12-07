@@ -21,10 +21,17 @@ export default function App() {
     if (result.kind === 'cards') announce(`결과: ${result.items.map(spoken).join('. ')}`);
   }, [result]);
 
+  const focusForm = () => {
+    form.current.scrollIntoView();
+    form.current.querySelector(desk.mode === 'chat' ? 'textarea' : '[role=radio][aria-checked=true]')?.focus({preventScroll: true});
+  };
   const edit = () => {
     if (desk.mode === 'chat') desk.setMode(desk.filled);
-    form.current.scrollIntoView();
-    requestAnimationFrame(() => form.current.querySelector('[role=radio][aria-checked=true]')?.focus({preventScroll: true}));
+    requestAnimationFrame(focusForm);
+  };
+  const returnToInput = () => {
+    desk.returnToInput();
+    requestAnimationFrame(focusForm);
   };
 
   return (
@@ -34,7 +41,7 @@ export default function App() {
       {/* 비교할 때 입력 칸은 감추기만 한다. 지웠다 새로 만들면 키보드 위치와 접은 상태를 잃는다 */}
       <Grid columns={isPair ? 1 : {minWidth: 420, max: 2}} gap={4} align="start">
         <VStack ref={form} style={isPair ? {display: 'none'} : undefined}><InputCard desk={desk} /></VStack>
-        <VStack ref={out} data-testid="out"><Outcome desk={desk} onEdit={edit} /></VStack>
+        <VStack ref={out} data-testid="out"><Outcome desk={desk} onEdit={edit} onReturn={returnToInput} /></VStack>
       </Grid>
       <Footer />
     </Page>
